@@ -38,21 +38,28 @@ weaken these.
 ## 4. Session
 
 - A successful sign-in returns a session cookie that is self-contained: an
-  expiry plus a signature the server can verify.
-- The browser cannot forge, extend, or alter it.
-- No session or device records are stored in the database. The logged-in state
-  is the cookie alone.
+  absolute expiry plus a signature the server can verify.
+- Cookie value is `exp.signature`: `exp` is a Unix timestamp, and
+  `signature = base64url(HMAC-SHA-256(key, exp))`.
+- The key is derived from the password hash, not from a separate secret:
+  `key = HKDF-SHA-256(USER_PASSWORD_HASH, info="session")`. A plain HMAC keyed
+  with the hash string is also acceptable.
+- There is no separate session secret and no session table. The password hash
+  is the only key material.
+- The password hash itself never appears in the cookie.
+- The browser cannot forge, extend, or alter the cookie. Changing `exp`
+  invalidates the signature.
 - Every page request and every API request verifies the signature and the
-  expiry on the server, before doing any work.
+  expiry on the server, before doing any work. Signatures are compared in
+  constant time.
 - On failure: a page request redirects to the login page, then returns to the
   requested page after a successful login. An API request returns 401.
 - Hiding UI elements is not access control.
-- Cookie flags: `HttpOnly`, `Secure`, `SameSite=Lax`.
+- Cookie flags: `HttpOnly`, `Secure`, `SameSite=Lax`. `Max-Age` matches `exp`.
 - A session survives a page reload and expires on its own.
-- Changing the password invalidates every existing session. With no session
-  table, this means the signature must depend on the password hash: put a value
-  derived from the hash in the signed payload, or derive the signing key from
-  the hash.
+- Changing the password changes the key, so every existing session becomes
+  invalid. This is the only revocation mechanism and the only way to log out
+  everywhere.
 - Signing out clears the cookie.
 
 ## 5. Extra verification (optional, per deployment)
