@@ -12,10 +12,12 @@ Build a simple document service for project requirements.
   own repository. Then `requirements.md` + `agents/llm.md` can be sent to
   another LLM to implement the project.
 
-## MoreDocument 
-There are more shared document like this requirements.md; it's on the same root url, and each doucment for different purpose
-- shared/auth.md for login logic
+## Shared documents
 
+Some documents are shared by all projects. They live in the same GitHub
+repository, and each one has a single purpose.
+
+- `shared/auth.md` — login rules. Every project must follow it.
 
 ## Repositories
 
