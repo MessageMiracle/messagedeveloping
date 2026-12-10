@@ -25,7 +25,7 @@ This project uses two remote repositories. They have different jobs.
 
 | Repository | Job | Stores |
 | ---------- | --- | ------ |
-| GitHub (`MessageMiracle/messagedevelopping`) | Requirement container for all projects | Every project's `requirements.md` |
+| GitHub (`MessageMiracle/messagedeveloping`) | Requirement container for all projects | Every project's `requirements.md` |
 | GitLab (`studyfly/requirement-service`) | Source code of this project | The app code and `agents/llm.md` |
 
 - The GitHub repo is shared by all projects. It is not the source code.
@@ -60,7 +60,7 @@ We will build a simple Cloudflare Pages site.
     secrets and never reach the browser.
 - The AI does not use this site and does not log in. It reads files from the
   GitHub raw URL, which is read-only:
-  https://raw.githubusercontent.com/MessageMiracle/messagedevelopping/main/...
+  https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/...
 - The site has no public route.
 - Session lifetime: 365 days. No brute-force protection.
 
