@@ -111,11 +111,14 @@ weaken these.
 - A "logged in" flag in local storage or a query parameter.
 - A write accepted from an unauthenticated request.
 
-## 9. Open decisions
+## 9. Per-deployment settings
 
-- Session lifetime: how long before it expires.
-- Signing key name and source: for example `SESSION_SECRET` from the
-  environment.
-- Brute-force handling: rate limit, delay, or lockout after failed attempts.
-- One password per deployment, or one password shared by all deployments
-  (single sign-on). This file currently assumes one per deployment.
+These are chosen by each deployment. This file does not fix them.
+
+- Session lifetime. Browsers cap cookie lifetime at about 400 days; longer
+  values are silently shortened.
+- Brute-force handling. If none is used, the password must be long and random,
+  because it is the only lock and sessions last a long time.
+- Password scope. One password per deployment by default. Sharing one password
+  across deployments is single sign-on and needs a shared cookie domain or a
+  central auth service.
