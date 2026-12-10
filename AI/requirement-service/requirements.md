@@ -1,12 +1,49 @@
 # requirement-service
 
-## project description
-  to build a simple document service, human can edit it; AI can read it only;
-  for every project we will have a requirements.md, it's the root rules; all code should follow it;
-  and also, AI should write down all requirements to agents/llm.md, in case, we can send our requireements.md + the llm.md to another llm to implment the project
+## Project description
 
-## envirnment
-  we will write a simple cloudflare pages;
-    bind a github account (token + account id);
-    then human have a pages to edit each requirements.md of projects;
-    share the raw url to AI; then AI can read it only
+Build a simple document service for project requirements.
+
+- Every project has one `requirements.md`. It is the root rule set for that
+  project, and all code for the project must follow it.
+- A human can edit `requirements.md`.
+- An AI can only read `requirements.md`. It cannot change it.
+- The AI must also write all requirements into `agents/llm.md` in the project's
+  own repository. Then `requirements.md` + `agents/llm.md` can be sent to
+  another LLM to implement the project.
+
+## Repositories
+
+This project uses two remote repositories. They have different jobs.
+
+| Repository | Job | Stores |
+| ---------- | --- | ------ |
+| GitHub (`MessageMiracle/messagedevelopping`) | Requirement container for all projects | Every project's `requirements.md` |
+| GitLab (`studyfly/requirement-service`) | Source code of this project | The app code and `agents/llm.md` |
+
+- The GitHub repo is shared by all projects. It is not the source code.
+- The GitLab repo is only for this project. It is not where requirements are edited.
+
+## Environment
+
+We will build a simple Cloudflare Pages site.
+
+- Bind a GitHub account (token + account id).
+- The binding happens after the site is deployed.
+- After that, humans have a page where they can edit each project's
+  `requirements.md`.
+- Share the raw URL with the AI. The AI can only read it.
+
+## How it works
+
+1. Write the code (in GitLab).
+2. Deploy the site (Cloudflare Pages).
+3. Bind the GitHub account and repo to the deployed site.
+4. Humans edit `requirements.md` for any project through the site.
+5. AI reads `requirements.md` through the raw URL only.
+
+## Rules
+
+- `requirements.md` is written by humans only.
+- `agents/llm.md` is written by the AI and lives in the project's source repo.
+- If `requirements.md` and `agents/llm.md` disagree, `requirements.md` wins.
