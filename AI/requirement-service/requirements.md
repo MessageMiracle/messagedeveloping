@@ -35,7 +35,7 @@ This project uses two remote repositories. They have different jobs.
 
 We will build a simple Cloudflare Pages site.
 
-- Bind a GitHub account (token + account id).
+- The GitHub owner, repository, branch, and a Contents read/write token are configured as environment secrets at deploy time. There is no in-app binding page.
 - The binding happens after the site is deployed.
 - After that, humans have a page where they can browse the repository file tree and create, edit or delete any file.
 - Share the raw URL with the AI. The AI can only read it.
