@@ -1,6 +1,6 @@
 # Shared authentication
 
-Status: draft. This file defines the one login rule for every project in the
+Status: active. This file defines the one login rule for every project in the
 ecosystem. Each project must follow it. A project may add rules, but it may not
 weaken these.
 
@@ -18,8 +18,12 @@ weaken these.
 
 - The password is stored only as a salted hash in the project secret
   `USER_PASSWORD_HASH`.
-- Plaintext passwords are never stored: not in the repository, not in
-  `wrangler.toml`, not in the database, not in logs.
+- The hash string carries its algorithm, parameters and salt, so any
+  implementation can reproduce the comparison, for example:
+  `pbkdf2$sha256$100000$<salt-base64>$<hash-base64>`.
+- Plaintext passwords are never stored: not in the repository, not in the
+  deployment config (for example `wrangler.toml`), not in the database, not in
+  logs.
 - The hash never leaves the server.
 
 ## 3. Sign-in
@@ -28,8 +32,8 @@ weaken these.
 - The password is sent once, at sign-in, and is never kept in the browser
   afterwards.
 - The server compares the submitted password against the hash in constant time
-  (for example `timingSafeEqual`). The comparison must not reveal how close a
-  guess was.
+  (`crypto.subtle.timingSafeEqual` in Workers, `timingSafeEqual` in Node). The
+  comparison must not reveal how close a guess was.
 - Every failed sign-in gives the same answer, whether the password was wrong or
   anything else went wrong. No session is issued.
 - Sign-in is a POST request. It has no side effects other than setting the
@@ -57,6 +61,9 @@ weaken these.
 - Hiding UI elements is not access control.
 - Cookie flags: `HttpOnly`, `Secure`, `SameSite=Lax`. `Max-Age` matches `exp`.
 - A session survives a page reload and expires on its own.
+- Every browser that signs in receives its own cookie. Any number may exist at
+  the same time, and the server keeps no record of them. Signing out clears
+  only the cookie of the browser that signed out.
 - Changing the password changes the key, so every existing session becomes
   invalid. This is the only revocation mechanism and the only way to log out
   everywhere.
@@ -84,8 +91,6 @@ weaken these.
   never accept a write.
 - Public routes must be listed in the project's `requirements.md`, so the
   exception is explicit and reviewable.
-- Example: requirement-service publishes a raw Markdown URL so an AI can read
-  `requirements.md` with no credentials.
 
 ## 7. Rules
 
@@ -122,3 +127,4 @@ These are chosen by each deployment. This file does not fix them.
 - Password scope. One password per deployment by default. Sharing one password
   across deployments is single sign-on and needs a shared cookie domain or a
   central auth service.
+- Each project records its chosen values in its own `requirements.md`.
