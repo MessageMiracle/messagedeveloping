@@ -37,8 +37,7 @@ We will build a simple Cloudflare Pages site.
 
 - Bind a GitHub account (token + account id).
 - The binding happens after the site is deployed.
-- After that, humans have a page where they can edit each project's
-  `requirements.md`.
+- After that, humans have a page where they can browse the repository file tree and create, edit or delete any file.
 - Share the raw URL with the AI. The AI can only read it.
 
 ## How it works
@@ -46,7 +45,7 @@ We will build a simple Cloudflare Pages site.
 1. Write the code (in GitLab).
 2. Deploy the site (Cloudflare Pages).
 3. Bind the GitHub account and repo to the deployed site.
-4. Humans edit `requirements.md` for any project through the site.
+4. Humans browse the file tree and create, edit or delete any file through the site.
 5. AI reads `requirements.md` through the raw URL only.
 
 ## Authentication
