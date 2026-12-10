@@ -49,6 +49,21 @@ We will build a simple Cloudflare Pages site.
 4. Humans edit `requirements.md` for any project through the site.
 5. AI reads `requirements.md` through the raw URL only.
 
+## Authentication
+
+- Every page and every API route requires login, except the login page.
+- The editor follows the shared login rules in `shared/auth.md`:
+  one owner, one password.
+- Two different credentials exist:
+  - the owner password is typed by the human to open the site;
+  - the GitHub id and GitHub access token are bound at deploy time. They let the
+    server list, read and write files in the GitHub repo. They are server
+    secrets and never reach the browser.
+- The AI does not use this site and does not log in. It reads files from the
+  GitHub raw URL, which is read-only:
+  https://raw.githubusercontent.com/MessageMiracle/messagedevelopping/main/...
+- The site has no public route.
+
 ## Rules
 
 - `requirements.md` is written by humans only.
