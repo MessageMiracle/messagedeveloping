@@ -1,1 +1,114 @@
-# no content yet
+# Shared authentication
+
+Status: draft. This file defines the one login rule for every project in the
+ecosystem. Each project must follow it. A project may add rules, but it may not
+weaken these.
+
+## 1. Model
+
+- Exactly one owner per deployment. No usernames, no user records, no
+  registration, no sharing.
+- One password protects the whole site.
+- Authentication does not add multi-user support. It is a lock, not an account
+  system.
+- Each deployment has its own password and its own secrets. Nothing is shared
+  between deployments.
+
+## 2. Password storage
+
+- The password is stored only as a salted hash in the project secret
+  `USER_PASSWORD_HASH`.
+- Plaintext passwords are never stored: not in the repository, not in
+  `wrangler.toml`, not in the database, not in logs.
+- The hash never leaves the server.
+
+## 3. Sign-in
+
+- HTTPS only.
+- The password is sent once, at sign-in, and is never kept in the browser
+  afterwards.
+- The server compares the submitted password against the hash in constant time
+  (for example `timingSafeEqual`). The comparison must not reveal how close a
+  guess was.
+- Every failed sign-in gives the same answer, whether the password was wrong or
+  anything else went wrong. No session is issued.
+- Sign-in is a POST request. It has no side effects other than setting the
+  session cookie.
+
+## 4. Session
+
+- A successful sign-in returns a session cookie that is self-contained: an
+  expiry plus a signature the server can verify.
+- The browser cannot forge, extend, or alter it.
+- No session or device records are stored in the database. The logged-in state
+  is the cookie alone.
+- Every page request and every API request verifies the signature and the
+  expiry on the server, before doing any work.
+- On failure: a page request redirects to the login page, then returns to the
+  requested page after a successful login. An API request returns 401.
+- Hiding UI elements is not access control.
+- Cookie flags: `HttpOnly`, `Secure`, `SameSite=Lax`.
+- A session survives a page reload and expires on its own.
+- Changing the password invalidates every existing session. With no session
+  table, this means the signature must depend on the password hash: put a value
+  derived from the hash in the signed payload, or derive the signing key from
+  the hash.
+- Signing out clears the cookie.
+
+## 5. Extra verification (optional, per deployment)
+
+- Additional verification is deployment-specific and lives in a file named
+  `private-verify.md`.
+- If that file does not exist, the password is the only check.
+- If it exists, the implementation must follow it exactly.
+- The file ships with the project and is deployment-neutral: it names no
+  secret, and every secret it needs comes from the environment. A deployer may
+  replace its contents for their own instance.
+- Adding or changing it must not require changing routes. The check lives
+  behind one function.
+- The extra check runs before the password check. On rejection it issues no
+  session, runs no password comparison, and reveals nothing about why.
+
+## 6. Public routes
+
+- Every page and every API route requires a session, except the login page, its
+  assets, and the login endpoint.
+- A project may declare extra public read-only routes, but only GET routes that
+  never accept a write.
+- Public routes must be listed in the project's `requirements.md`, so the
+  exception is explicit and reviewable.
+- Example: requirement-service publishes a raw Markdown URL so an AI can read
+  `requirements.md` with no credentials.
+
+## 7. Rules
+
+- R1. Exactly one owner. No usernames, no registration, no sharing.
+- R2. Every page and API route requires a session, except the login page, its
+  assets, the login endpoint, and routes declared public by the project.
+- R3. An unauthenticated page request redirects to the login page and returns to
+  the requested page after a successful login. An unauthenticated API request
+  returns 401.
+- R4. A session survives a page reload and expires on its own. Signing out ends
+  it immediately.
+- R5. A wrong password is rejected without revealing why, and without issuing a
+  session.
+- R6. Extra verification, when present, runs first and reveals nothing.
+- R7. Sensitive work happens on the server. No secret is ever sent to the
+  browser.
+
+## 8. Must never happen
+
+- A plaintext password in the repository, config, database, or logs.
+- A session cookie the browser can forge, extend, or shorten the expiry of.
+- A secret inside client-side code.
+- A "logged in" flag in local storage or a query parameter.
+- A write accepted from an unauthenticated request.
+
+## 9. Open decisions
+
+- Session lifetime: how long before it expires.
+- Signing key name and source: for example `SESSION_SECRET` from the
+  environment.
+- Brute-force handling: rate limit, delay, or lockout after failed attempts.
+- One password per deployment, or one password shared by all deployments
+  (single sign-on). This file currently assumes one per deployment.
