@@ -12,6 +12,11 @@ Build a simple document service for project requirements.
   own repository. Then `requirements.md` + `agents/llm.md` can be sent to
   another LLM to implement the project.
 
+## MoreDocument 
+There are more shared document like this requirements.md; it's on the same root url, and each doucment for different purpose
+- shared/auth.md for login logic
+
+
 ## Repositories
 
 This project uses two remote repositories. They have different jobs.
