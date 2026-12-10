@@ -62,6 +62,7 @@ We will build a simple Cloudflare Pages site.
   GitHub raw URL, which is read-only:
   https://raw.githubusercontent.com/MessageMiracle/messagedevelopping/main/...
 - The site has no public route.
+- Session lifetime: 365 days. No brute-force protection.
 
 ## Rules
 
