@@ -704,6 +704,15 @@ Old Linux clients do not know `dvp_videos`, `dvp_blocked_channels`, or `dvp_favo
 - Comments are not persisted in Rack.
 - No pagination, replies, posting, likes, or sorting controls are shown in v1.
 
+### 13.4 Quality switching
+
+- Changing the quality during playback does not re-extract the video.
+- Playback continues on the same video, 2 seconds before the previous position.
+- Play/pause state is preserved; a switch while paused stays paused.
+- Height selection follows the nearest-at-or-below rule, and `best` uses the highest available height.
+- Audio-only, muxed, and live videos keep playing when the quality changes, and the new value applies to the next video.
+- The selected quality is written to `lyp_config` and is used by the next video.
+
 ---
 
 ## 14. Change-control note
