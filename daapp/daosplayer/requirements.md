@@ -87,7 +87,8 @@ External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (pla
 
 ## Configuration
 
-- On first launch, ask the user for the Rack URL and a write token.
+- On first launch, pre-fill the Rack URL (`https://rack.sske.workers.dev/api`) and ask
+  for a write token. The URL remains editable.
 - Use HTTPS only. Accept a URL with or without `/api`; append `/api` when missing.
 - Validate write access before saving (for example, `create_table` on `lyp_log`).
   A read-only token must fail setup. If validation fails, show the error and keep
@@ -108,6 +109,15 @@ External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (pla
 Feature parity with the current Rust version, except downloads. Android is
 streaming-only. The as-built feature list is in `agents/llm.md` (playback,
 search, history, recommendations, hidden videos, quality and audio settings).
+
+- Resume on launch: a shared Settings switch, `resume_on_launch` in `lyp_config`.
+  While a video is current, save its id, position, and duration to `resume_state` in
+  `lyp_config` every 30 seconds and on pause/seek. When the switch is on and a valid
+  state exists, the next launch opens that video, seeks to the saved position, and
+  plays. Clear the state when the video ends, when the player is left while paused, or
+  when the app is closed while paused; leaving while it still plays keeps it for the
+  mini-player. Hidden, done, unavailable, or near-end states stay on Home.
+
 
 Android-only features:
 
