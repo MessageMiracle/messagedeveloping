@@ -11,3 +11,7 @@ and playing yotuube videon locally
   App Name: daos video player
 
 
+## data
+  we will read/write data via our rack api.
+  for this project the remote rack service url is: https://rack.sske.workers.dev
+
