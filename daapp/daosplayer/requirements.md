@@ -242,7 +242,8 @@ Feed v2 replaces query-keyed `lyp_feed` lists with a per-video `dvp_videos` feed
 - There is no publish-time sort column.
 - `v1` remains the server-managed insert time.
 - Feed rows older than one month by `v1` are pruned.
-- Channel blocking is by channel ID, not channel display name.
+- Channel blocking uses the channel ID when available, with a normalized channel-name
+  fallback for legacy rows that have no channel ID.
 - Blocking affects future inserts only; existing data is left untouched.
 - Channel favorites are deferred.
 - The context menu is long-press plus an overflow button.
@@ -402,11 +403,10 @@ After all clients are updated:
 
 ## 9. Android UI and playback behavior
 
-### 9.1 Player information block
+## 9.1 Player information block
 
-The player page contains a video/channel information block, a collapsed comments section, and a Related videos section at the bottom:
-
-[ player ]
+The player page contains a video/channel information block, a collapsed comments
+section, and a Related videos section at the bottom:
 
 ```text
 [ player ]
@@ -425,10 +425,12 @@ likes · date
 Related videos
 [video row]
 [video row]
+...
 ```
+
 The Related videos section is hidden when the extractor returns no related videos.
 
-Data comes from NewPipe's `StreamInfo`:
+The information block uses NewPipe's `StreamInfo`:
 
 - `viewCount`
 - `uploaderName`
@@ -439,13 +441,18 @@ Data comes from NewPipe's `StreamInfo`:
 - `uploadDate`
 - `duration`
 
-Add a `VideoDetails` / `ChannelInfo` object to the player state rather than putting description and channel metadata into every feed item.
-Related rows come from the same extracted `StreamInfo.relatedItems` list already used for autoplay and discovery, capped at 20.
+Comments use `CommentsInfo`. Related rows use `StreamInfo.relatedItems`, capped at
+20. The description and related rows need no additional network request; the first
+comment page uses one additional request after playback starts.
+
+Add a `VideoDetails` / `ChannelInfo` object to the player state rather than putting
+description and channel metadata into every feed item.
+
 Keep the compact overlay title/channel for fullscreen.
 
-### 9.2 Video-row context menu
+## 9.2 Video-row context menu
 
-Every video row gets:
+Every video row on Home, Search, and Related videos gets:
 
 - Long-press.
 - An overflow `⋮` button for discoverability.
@@ -464,11 +471,16 @@ Cancel
 Behavior:
 
 - Block channel asks for confirmation.
-- Blocking adds the channel ID to `dvp_blocked_channels`.
-- Blocking affects future inserts only; existing rows remain.
+- Blocking stores a channel key in `dvp_blocked_channels`.
+- When the channel ID is present, the key is the channel ID.
+- When the channel ID is blank, the key is the normalized channel name. This covers
+  old feed/history rows that never stored an ID.
+- If both the channel ID and channel name are blank, disable the block action.
+- Blocking affects future inserts only; existing rows remain until pruned.
+- The same channel key filters feed, search, and related results.
 - Hide this video uses the existing `lyp_hidden` path.
 - Favorite channel is not shown until the future favorites tab exists.
-- For old History rows without a channel ID, either resolve the channel or disable channel actions.
+- Related videos rows use the same menu.
 
 ### 9.3 Background playback
 
