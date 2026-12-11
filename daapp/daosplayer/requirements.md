@@ -406,6 +406,8 @@ After all clients are updated:
 
 Remove the Related section from the player. Replace it with a video/channel information block:
 
+[ player ]
+
 ```text
 [ player ]
 
@@ -413,8 +415,11 @@ Title
 [avatar] Channel name · subscribers
 views · upload date · duration [LIVE]
 
-Description (optional, collapsed)
+Description (collapsed)
 Show more
+
+Comments (first page)
+[comment list]
 ```
 
 Data comes from NewPipe's `StreamInfo`:
@@ -489,6 +494,37 @@ Show upload-date labels as follows:
 
 This applies to the feed, search results, and related-video lists wherever those lists remain available as discovery/source results.
 
+### 9.6 Player description and comments
+
+#### 9.6.1 Description
+
+- The player shows the video description below the title/channel/views block.
+- The description comes from NewPipe `StreamInfo.description`.
+- No additional network request is needed for the description.
+- The description is collapsed to a few lines by default and has Show more / Show less.
+- Description text is rendered as plain text in v1.
+- The description is not stored in Rack and is not added to `dvp_videos`.
+
+#### 9.6.2 Comments
+
+- The player shows the first page of YouTube comments below the description.
+- Comments come from NewPipe `CommentsInfo` / `CommentsExtractor`.
+- Loading the first comment page uses one additional request after playback starts.
+- Comment loading must not block video playback or the player UI.
+- While loading, show a comments loading indicator.
+- If extraction fails, show “Comments unavailable” and keep playback unaffected.
+- If comments are disabled, show “Comments are disabled”.
+- Live chat is not shown in v1.
+- Only the first page is shown. Pagination, replies, posting comments, liking comments, and comment sorting are out of scope for v1.
+- Each comment shows:
+  - author
+  - comment text
+  - like count when available
+  - upload date when available
+  - pinned / creator-hearted state when available
+- Comments are not stored in Rack and do not change the Rack schema.
+- Comments load once per video open; no automatic refresh.
+- 
 ---
 
 ## 10. Open decisions
