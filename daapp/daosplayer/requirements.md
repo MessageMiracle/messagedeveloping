@@ -4,7 +4,9 @@
 
 A video play, will have multiple source, but now, it's from youtube only;
 All configuration, state, and history
-are stored in a cloud database (Rack); see `https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/rack.md (or local reference/rack.md, if exists);
+are stored in a cloud database (Rack); see
+`https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/rack.md`
+(or local `reference/rack.md`, if it exists);
 
 ## Document rules
 
