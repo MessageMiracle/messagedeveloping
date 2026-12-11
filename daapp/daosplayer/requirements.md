@@ -218,7 +218,7 @@ The application supports the existing playback, search, history, recommendations
 - Skip hidden videos when choosing the next item.
 - The next video uses the current quality and audio-only settings.
 - The resume state follows the next video.
-- If a video was opened without a source list, the current behavior falls back to the first related video. The Feed v2 open question in Section 10.4 must be resolved before changing this behavior.
+- If a video was opened without a source list, the current behavior falls back to the first related video. The Feed v2 open question in Section 10.3 must be resolved before changing this behavior.
 
 ### 5.3 History behavior
 
