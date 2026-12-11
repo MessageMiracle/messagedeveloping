@@ -236,8 +236,8 @@ The application supports the existing playback, search, history, recommendations
 Feed v2 replaces query-keyed `lyp_feed` lists with a per-video `dvp_videos` feed.
 
 - There is one row per video in `dvp_videos`, keyed by video ID.
-- Related videos are a discovery/scraping input only. No relationship between videos is stored or shown.
-- The player has no Related section.
+- Related videos are a discovery/scraping input. The player displays the extracted related list, but no video-to-video relationship is stored in Rack.
+- The player shows a Related videos section after the comments section. The section is hidden when the extracted list is empty.
 - The Home feed is ordered by `i1` (views), highest first.
 - There is no publish-time sort column.
 - `v1` remains the server-managed insert time.
