@@ -404,7 +404,7 @@ After all clients are updated:
 
 ### 9.1 Player information block
 
-Remove the Related section from the player. Replace it with a video/channel information block:
+The player page contains a video/channel information block, a collapsed comments section, and a Related videos section at the bottom:
 
 [ player ]
 
@@ -418,9 +418,15 @@ views · upload date · duration [LIVE]
 Description (collapsed)
 Show more
 
-Comments (first page)
-[comment list]
+Comments (24)                 Show all
+[avatar] First comment preview (3 lines max)
+likes · date
+
+Related videos
+[video row]
+[video row]
 ```
+The Related videos section is hidden when the extractor returns no related videos.
 
 Data comes from NewPipe's `StreamInfo`:
 
@@ -434,7 +440,7 @@ Data comes from NewPipe's `StreamInfo`:
 - `duration`
 
 Add a `VideoDetails` / `ChannelInfo` object to the player state rather than putting description and channel metadata into every feed item.
-
+Related rows come from the same extracted `StreamInfo.relatedItems` list already used for autoplay and discovery, capped at 20.
 Keep the compact overlay title/channel for fullscreen.
 
 ### 9.2 Video-row context menu
@@ -492,9 +498,11 @@ Show upload-date labels as follows:
 - Uploads 24 hours old or more: `YYYY-MM-DD`.
 - Values that contain only a date remain `YYYY-MM-DD`.
 
-This applies to the feed, search results, and related-video lists wherever those lists remain available as discovery/source results.
+This applies to the feed, search results, and the Related videos list in the player.
 
-### 9.6 Player description and comments
+The Related videos rows use the same long-press and overflow menu as feed rows.
+
+### 9.6 Player description, comments, and related videos
 
 #### 9.6.1 Description
 
@@ -514,8 +522,15 @@ This applies to the feed, search results, and related-video lists wherever those
 - While loading, show a comments loading indicator.
 - If extraction fails, show “Comments unavailable” and keep playback unaffected.
 - If comments are disabled, show “Comments are disabled”.
-- Live chat is not shown in v1.
+- If the video uses live chat, show “Live chat is not supported in the player”.
 - Only the first page is shown. Pagination, replies, posting comments, liking comments, and comment sorting are out of scope for v1.
+- Comments are collapsed by default.
+- The collapsed state shows the comment count and only the first comment preview.
+- The first comment preview is limited to three lines.
+- Tapping the Comments header or Show all expands the first page.
+- When expanded, Show less collapses the section again.
+- Tapping the first comment itself expands only its text, not the whole list.
+- If there are no comments, show “No comments yet”.
 - Each comment shows:
   - author
   - comment text
@@ -524,7 +539,16 @@ This applies to the feed, search results, and related-video lists wherever those
   - pinned / creator-hearted state when available
 - Comments are not stored in Rack and do not change the Rack schema.
 - Comments load once per video open; no automatic refresh.
-- 
+
+#### 9.6.3 Related videos
+
+- After the comments section, show Related videos from the extracted `StreamInfo.relatedItems` list.
+- The list is capped at 20 rows.
+- Hidden videos, history videos, and blocked channels are filtered out using the same rules as the feed.
+- The Related videos section is hidden entirely when the filtered list is empty.
+- Tapping a related row opens that video and makes the related list the playback queue.
+- Related rows use the same video-row context menu for Hide this video and Block channel.
+- Related videos are not stored as relationships in Rack; they only continue to feed `dvp_videos` as discovery results.
 ---
 
 ## 10. Open decisions
@@ -605,7 +629,7 @@ Android Feed v2:
 - Reads and writes `dvp_videos`.
 - Uses `dvp_blocked_channels`.
 - Keeps legacy tables required by existing behavior.
-- Removes the Related section from the player.
+- Shows the video/channel information block, collapsed first-page comments, and a Related videos section when the extractor returns any.
 - Shows the video/channel information block.
 - Provides the video-row context menu.
 
@@ -649,17 +673,22 @@ Old Linux clients do not know `dvp_videos`, `dvp_blocked_channels`, or `dvp_favo
 - Unblocking only affects future inserts.
 - Rows older than one month by `v1` are pruned from `dvp_videos`.
 - Pruning never deletes unrelated tables and every Rack delete is filtered by `c1` or `id`.
-- The player shows video/channel information and has no Related section.
+- The player shows video/channel information, collapsed comments, and Related videos when the filtered list is non-empty.
+- The Related videos section is hidden when no related videos remain.
 - Long-press and overflow open the context menu with Block channel and Hide this video.
 - Block channel requires confirmation.
 - Old clients continue to work with `lyp_feed` until it is retired.
 - Android implements Feed v2 first; Linux migration remains a follow-up.
 - 
-### 13.3 Player description and comments
+### 13.3 Player description, comments, and related videos
 
 - The player shows a collapsible description without an extra network request.
 - The first page of comments loads after playback starts without blocking playback.
-- Comment loading, failure, and disabled states are visible.
+- Comments are collapsed by default with the count and a first-comment preview.
+- Show all expands the first page; Show less collapses it.
+- Comment loading, failure, disabled, live-chat, and empty states are visible.
+- The Related videos section appears after comments and is hidden when empty.
+- Tapping a related row makes the related list the playback queue.
 - Comments are not persisted in Rack.
 - No pagination, replies, posting, likes, or sorting controls are shown in v1.
 
