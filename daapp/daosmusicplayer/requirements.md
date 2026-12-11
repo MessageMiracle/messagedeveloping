@@ -6,3 +6,8 @@
   another LLM to implement the project.
 
 
+# android app
+  lanugage: kotlin
+  package name: com.daos.musicplayer
+  app name: daos music player
+
