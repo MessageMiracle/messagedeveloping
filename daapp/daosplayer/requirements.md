@@ -1,33 +1,65 @@
-# daos video player
+# daos video player — Requirements
 
-## Project description
+**Document status:** Consolidated requirements  
+**Base:** Original project requirements + Feed v2  
+**Last updated:** 2026-12-11
 
-A video play, will have multiple source, but now, it's from youtube only;
-All configuration, state, and history
-are stored in a cloud database (Rack); see
+---
+
+## 1. Project description
+
+daos video player is a video player with support for multiple video sources. YouTube is the only source in the current implementation.
+
+The application uses Rack as its cloud database. Configuration, shared playback state, and history are stored in Rack. The Linux desktop and Android applications share the same Rack tables and merge rules where their implementations support the same features.
+
+Rack service URL:
+
+`https://rack.sske.workers.dev`
+
+Rack API reference:
+
 `https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/rack.md`
-(or local `reference/rack.md`, if it exists);
 
-## Document rules
+Use the local `reference/rack.md` instead when it exists.
 
-This document is written by a human. The LLM may read it but must never modify
-it. `agents/llm.md` is for the LLM; all feature notes belong there.
+### 1.1 Document ownership
 
-## data
-  we will read/write data via our rack api.
-  for this project the remote rack service url is: https://rack.sske.workers.dev
+This document is human-owned. The LLM may read it but must never modify it.
 
-## Platforms
+Implementation notes, discovered behavior, and feature-status notes belong in `agents/llm.md`.
 
-1. Linux x64 (desktop)
-2. Android APK, `arm64-v8a` only
-  language: kotlin
-  package name: com.daos.videoplayer
-  App Name: daos video player
+---
 
-## Libraries
+## 2. Platforms and application identity
 
-### Linux app (Rust, current)
+### 2.1 Linux desktop
+
+- Platform: Linux x64 desktop.
+- Language: Rust.
+- The current Linux version is `0.19.4`.
+- Linux continues to use the legacy `lyp_feed` table during the Android Feed v2 transition.
+- Feed v2 Linux migration is a follow-up; it is not part of the Android-first Feed v2 implementation phase.
+
+### 2.2 Android
+
+- Platform: Android APK.
+- Release ABI: `arm64-v8a` only.
+- Language: Kotlin.
+- Package name: `com.daos.videoplayer`.
+- App name: `daos video player`.
+- Android is streaming-only; downloads are not supported.
+
+### 2.3 Android SDK levels
+
+- `minSdk`: 26 (Android 8.0).
+- `targetSdk`: 36 (Android 16).
+- `compileSdk`: 36.
+
+---
+
+## 3. Libraries and external programs
+
+### 3.1 Linux app (Rust, current)
 
 | Crate | Version | Purpose |
 |---|---|---|
@@ -43,10 +75,15 @@ it. `agents/llm.md` is for the LLM; all feature notes belong there.
 | `egui_glow` | 0.34.3 | egui OpenGL backend |
 | `image` | 0.25 (`jpeg`) | Thumbnail decoding |
 
-External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (playback),
-`ffmpeg` (via yt-dlp, audio/video muxing), `wpctl` (audio devices), `fc-match` (fonts).
+External programs:
 
-### Android app (Kotlin, current)
+- `yt-dlp` — search, stream extraction, download.
+- `libmpv` — playback.
+- `ffmpeg` — used via yt-dlp for audio/video muxing.
+- `wpctl` — audio devices.
+- `fc-match` — fonts.
+
+### 3.2 Android app (Kotlin, current)
 
 | Library | Purpose |
 |---|---|
@@ -63,9 +100,9 @@ External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (pla
 | DataStore or SharedPreferences | Store the Rack URL and token in app-private storage |
 | JUnit, Robolectric, Compose UI Test, MockWebServer | Tests |
 
-### Removed / replaced
+### 3.3 Android replacements for Linux components
 
-| Linux | Android |
+| Linux component | Android replacement |
 |---|---|
 | `winit` + `glutin` + `glow` | Android Activity + Compose (no EGL/OpenGL code) |
 | `egui` + `egui_glow` | Jetpack Compose |
@@ -78,7 +115,7 @@ External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (pla
 | `std::thread` + `mpsc` | Kotlin coroutines + Flow |
 | Cargo | Gradle + Android Gradle Plugin (no NDK needed) |
 
-### Build notes
+### 3.4 Android build notes
 
 - `arm64-v8a` is the release ABI.
 - NewPipeExtractor is GPLv3; the app is GPLv3 if distributed. Private use has no obligation.
@@ -87,67 +124,431 @@ External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (pla
 - If minifying, keep the Rhino/JavaScript classes required by NewPipeExtractor.
 - No NDK, no FFmpeg, no libmpv on Android.
 
-## Configuration
+---
 
-- On first launch, pre-fill the Rack URL (`https://rack.sske.workers.dev/api`) and ask
-  for a write token. The URL remains editable.
-- Use HTTPS only. Accept a URL with or without `/api`; append `/api` when missing.
+## 4. Rack configuration, credentials, and data
+
+### 4.1 Rack connection setup
+
+- On first launch, pre-fill the Rack URL as `https://rack.sske.workers.dev/api` and ask for a write token.
+- The URL remains editable.
+- Use HTTPS only.
+- Accept a URL with or without `/api`; append `/api` when missing.
 - Validate write access before saving (for example, `create_table` on `lyp_log`).
-  A read-only token must fail setup. If validation fails, show the error and keep
-  the setup screen open.
-- Save them in app-private storage. The token must not be readable by other apps.
+- A read-only token must fail setup.
+- If validation fails, show the error and keep the setup screen open.
+- Save the URL and token in app-private storage.
+- The token must not be readable by other apps.
 - Provide a settings screen to change or clear the credentials.
-- Android writes `quality`, `audio_only`, `resume_on_launch`, and `autoplay_next` from
-  Settings, and `resume_state` from the playback service, in `lyp_config`; it never
-  writes `ao`, `audio_device`, `font`, or `mode`.
-- PC and phone share the same Rack tables and merge rules; changes appear on the
-  next full sync.
-- Rack is required at startup. The app does not work offline. If Rack is
-  unreachable, show an error and retry or exit.
-- Configuration, state, and history live in Rack. 
-- Local storage holds only the credentials, the device-local sleep timer, the
-  content-region override, and temporary caches.
 
-## Features
+### 4.2 Cloud and local storage rules
 
-Feature parity with the current Rust version, except downloads. Android is
-streaming-only. The as-built feature list is in `agents/llm.md` (playback,
-search, history, recommendations, hidden videos, quality and audio settings).
+- Rack is required at startup. The app does not work offline.
+- If Rack is unreachable, show an error and allow retry or exit.
+- Configuration, shared playback state, and history live in Rack.
+- Local storage holds only:
+  - Rack credentials.
+  - The device-local sleep timer.
+  - The content-region override.
+  - Temporary caches.
+- PC and phone share the same Rack tables and merge rules for shared data. Changes appear on the next full sync.
 
-- Resume on launch: a shared Settings switch, `resume_on_launch` in `lyp_config`.
-  While a video is current, save its id, position, and duration to `resume_state` in
-  `lyp_config` every 30 seconds and on pause/seek. When the switch is on and a valid
-  state exists, the next launch opens that video, seeks to the saved position, and
-  plays. Clear the state when the video ends, when the player is left while paused, or
-  when the app is closed while paused; leaving while it still plays keeps it for the
-  mini-player. Hidden, done, unavailable, or near-end states stay on Home.
+### 4.3 Android Rack writes
 
-- Autoplay next: a shared Settings switch, `autoplay_next` in `lyp_config`
-  (`yes`/`no`, default `no`).
-- When on and the current video reaches its natural end, including in the background,
-  resolve and play the next video in the current list (feed, search, history, or
-  related videos). If the video was opened without a source list, use the first
-  related video.
-- When off, stop at the end. Manual stop, playback errors, and the sleep timer do not
-  start the next video.
+Android writes the following fields to `lyp_config`:
+
+- `quality`
+- `audio_only`
+- `resume_on_launch`
+- `autoplay_next`
+- `resume_state` (written by the playback service)
+
+Android never writes:
+
+- `ao`
+- `audio_device`
+- `font`
+- `mode`
+
+### 4.4 Rack schema conventions used by Feed v2
+
+| Column | Type | Notes |
+|---|---|---|
+| `c1`–`c3` | VARCHAR(255) | String keys and display values |
+| `i1`–`i3` | INT | Integer values |
+| `d1`–`d3` | DOUBLE | Numeric values |
+| `t1`–`t3` | TEXT | JSON or plain text |
+| `v1` | TIMESTAMP | Set on insert, server-managed |
+| `v2` | TIMESTAMP | Refreshed on update, server-managed |
+| `v3` | TIMESTAMP | Client-controlled |
+
+- `v1` means when the row was inserted. Leave it server-managed.
+- Do not use `v1` for video publish time.
+- Rack `get` supports one `orderby` column.
+- Ordering by `i1 desc` can be requested server-side with `orderby: "i1", order: "desc"`.
+- Any tie-break must be done client-side.
+
+---
+
+## 5. Existing player features
+
+The application supports the existing playback, search, history, recommendations, hidden-video, quality, and audio settings features. The as-built feature list and implementation notes belong in `agents/llm.md`.
+
+### 5.1 Resume on launch
+
+- `resume_on_launch` is a shared Settings switch stored in `lyp_config`.
+- While a video is current, save its ID, position, and duration to `resume_state` in `lyp_config` every 30 seconds and on pause/seek.
+- When the switch is on and a valid state exists, the next launch opens that video, seeks to the saved position, and plays.
+- Hidden, done, unavailable, or near-end states stay on Home.
+- Clear the state:
+  - When the video ends.
+  - When the player is left while paused.
+  - When the app is closed while paused.
+- Leaving the player while it is still playing keeps the state for the mini-player.
+
+### 5.2 Autoplay next
+
+- `autoplay_next` is a shared Settings switch stored in `lyp_config`.
+- Default: `no`.
+- When enabled and the current video reaches its natural end, including in the background, resolve and play the next video in the current list (feed, search, history, or other applicable source list).
+- When disabled, stop at the end.
+- Manual stop, playback errors, and the sleep timer must not start the next video.
 - If there is no next video, or it cannot be resolved, stop on the finished video.
-  Do not loop or retry endlessly.
+- Do not loop or retry endlessly.
 - Skip hidden videos when choosing the next item.
-- The next video uses the current quality and audio-only settings. The resume state
-  follows the next video.
+- The next video uses the current quality and audio-only settings.
+- The resume state follows the next video.
+- If a video was opened without a source list, the current behavior falls back to the first related video. The Feed v2 open question in Section 10.4 must be resolved before changing this behavior.
 
-  
+### 5.3 History behavior
 
-Android-only features:
+- A history row is created or updated when playback starts.
+- The row has `done = false`.
+- Finishing the video sets `done = true` (`t1 = "1"`).
+- This history behavior is unchanged in Feed v2.
 
-- Background playback: when the app goes to the background or the screen turns
-  off, audio continues and video pauses. Playback can be controlled from the
-  notification, lock screen, headset, and Bluetooth controls. No
-  Picture-in-Picture in v1.
-- Sleep timer (“On Time”): set a playback duration, for example 30 minutes. The player shows the remaining time and stops playback when the countdown reaches zero. The timer can be cancelled or extended, continues while the app is in the background or the screen is off, and is stored locally on the device rather than written to Rack.
+---
 
+## 6. Feed v2 — per-video feed
 
-## Android permissions
+### 6.1 Summary and decisions
+
+Feed v2 replaces query-keyed `lyp_feed` lists with a per-video `dvp_videos` feed.
+
+- There is one row per video in `dvp_videos`, keyed by video ID.
+- Related videos are a discovery/scraping input only. No relationship between videos is stored or shown.
+- The player has no Related section.
+- The Home feed is ordered by `i1` (views), highest first.
+- There is no publish-time sort column.
+- `v1` remains the server-managed insert time.
+- Feed rows older than one month by `v1` are pruned.
+- Channel blocking is by channel ID, not channel display name.
+- Blocking affects future inserts only; existing data is left untouched.
+- Channel favorites are deferred.
+- The context menu is long-press plus an overflow button.
+- History keeps its current behavior.
+
+### 6.2 `dvp_videos` table
+
+One row per video:
+
+| Column | Value |
+|---|---|
+| `c1` | `videoId` (unique) |
+| `c2` | title |
+| `c3` | `channelId` |
+| `i1` | views |
+| `t1` | JSON: `{channelName, duration, live, date}` |
+| `v3` | last seen by the client |
+| `v1` | inserted at, server-managed |
+| `v2` | updated at, server-managed |
+
+Notes:
+
+- `channelId` is the stable key used for blocking and future favorites.
+- The channel display name lives in `t1.channelName`.
+- There is no publish-time column. The feed is ordered by `i1` only.
+- Unknown view counts are stored as `0`.
+- Views can exceed 2.1 billion. Verify whether Rack's `INT` is 64-bit; otherwise use `d1` for views.
+
+### 6.3 `dvp_blocked_channels` table
+
+| Column | Value |
+|---|---|
+| `c1` | `channelId` (unique) |
+| `c2` | channel display name |
+| `c3` | avatar URL, optional |
+| `t1` | JSON: `{url, handle}` optional |
+| `v3` | blocked at |
+
+### 6.4 `dvp_favorite_channels` (future)
+
+- Use the same shape as `dvp_blocked_channels`.
+- It may be created for schema symmetry.
+- Do not wire a Favorite action until the special favorites tab exists.
+- Favorites are deferred in this phase.
+
+### 6.5 Legacy tables
+
+| Table | Use |
+|---|---|
+| `lyp_feed` | Old query-keyed lists; keep for old clients during transition |
+| `lyp_hidden` | Per-video hidden list |
+| `lyp_history` | Video history |
+| `lyp_config` | Configuration and resume state |
+| `lyp_log` | Existing log table |
+| `lyp_dates` | Existing table |
+
+The `lyp_*` prefix remains for legacy tables. New Feed v2 tables use the `dvp_*` prefix.
+
+---
+
+## 7. Feed discovery, insertion, reading, and pruning
+
+### 7.1 Insert discovered videos
+
+For every video discovered from search or related results:
+
+```text
+if videoId in lyp_hidden        -> skip
+if videoId in lyp_history       -> skip (subject to the open decision in Section 10.1)
+if channelId in blocked set     -> skip
+else                            -> upsert into dvp_videos by c1
+```
+
+Upsert updates:
+
+- `c2`: title
+- `c3`: channel ID
+- `i1`: views
+- `t1`: channel name, duration, live, date
+- `v3`: last seen
+
+`v1` remains the original insert time.
+
+If `channelId` is missing, prefer resolving it. If the extractor only provides a handle URL, store a normalized fallback key and document that it may not match every URL form. The exact fallback key remains an open question in Section 10.5.
+
+### 7.2 Read the Home feed
+
+```text
+fetch dvp_videos
+filter out lyp_hidden
+filter out lyp_history
+sort by i1 desc
+cap at 200 or 500
+```
+
+- Rack's `get` supports one `orderby` column, so request `i1 desc` server-side.
+- An optional client-side tie-break by `v3 desc` may be used for stability.
+- Blocked channels are not filtered on read in this phase.
+- Filtering must not delete rows.
+- Hidden or history videos can reappear if the corresponding condition is removed.
+- The feed read cap is 200 or 500; the selected value should be documented by the implementation.
+
+### 7.3 Prune old feed rows
+
+Delete `dvp_videos` rows where:
+
+```text
+v1 < now - 30 days
+```
+
+Rules:
+
+- Delete only `dvp_videos` rows.
+- Never delete `lyp_history`, `lyp_hidden`, `lyp_config`, `lyp_log`, or channel tables.
+- Never call Rack `delete` without a `c1` or `id` filter.
+- Pruning by `v1` means the row was first inserted more than one month ago.
+- If the intended meaning changes to “not seen for one month,” prune by `v3` instead; the current decision is to prune by `v1`.
+
+### 7.4 Legacy migration and transition
+
+1. Create `dvp_videos`.
+2. Read old `lyp_feed` rows.
+3. Parse each `t1` JSON array.
+4. Upsert each video into `dvp_videos`, deduplicated by video ID.
+5. Skip hidden, history, and blocked-channel videos, subject to the history insertion decision in Section 10.1.
+6. Discard the old `related:<seed>` grouping.
+7. New Android clients read `dvp_videos`.
+8. Old clients continue using `lyp_feed`.
+
+During transition:
+
+- Optionally read new `lyp_feed` rows from old clients and merge them into `dvp_videos`.
+- Optionally dual-write one legacy `lyp_feed` row with a deduplicated list so old clients see the new feed.
+
+After all clients are updated:
+
+- Stop reading and writing `lyp_feed`.
+- Delete `lyp_feed` only after old clients are no longer in use.
+- For a public release, do not use a hard one-month retirement deadline.
+
+---
+
+## 8. Channel blocking
+
+- Block by `channelId`, not display name.
+- Blocking a channel ID prevents that uploader's videos from being inserted in the future.
+- A different channel ID from the same author is a separate key and must be blocked separately.
+- Existing `dvp_videos` rows are kept and remain visible until pruned.
+- Blocking does not delete or hide existing feed rows in this phase.
+- Unblocking only affects future inserts.
+- Block wins if a channel is also in the future favorites table.
+- Blocking adds the channel ID to `dvp_blocked_channels`.
+- Blocking requires confirmation in the context menu.
+- Old History rows without a channel ID must either resolve the channel or disable channel actions for that row.
+
+---
+
+## 9. Android UI and playback behavior
+
+### 9.1 Player information block
+
+Remove the Related section from the player. Replace it with a video/channel information block:
+
+```text
+[ player ]
+
+Title
+[avatar] Channel name · subscribers
+views · upload date · duration [LIVE]
+
+Description (optional, collapsed)
+Show more
+```
+
+Data comes from NewPipe's `StreamInfo`:
+
+- `viewCount`
+- `uploaderName`
+- `uploaderUrl`
+- `uploaderAvatars`
+- `uploaderSubscriberCount`
+- `description`
+- `uploadDate`
+- `duration`
+
+Add a `VideoDetails` / `ChannelInfo` object to the player state rather than putting description and channel metadata into every feed item.
+
+Keep the compact overlay title/channel for fullscreen.
+
+### 9.2 Video-row context menu
+
+Every video row gets:
+
+- Long-press.
+- An overflow `⋮` button for discoverability.
+
+The menu is a `ModalBottomSheet`:
+
+```text
+[thumbnail] Video title
+            Channel name
+
+⊘ Block channel
+✕ Hide this video
+Cancel
+```
+
+Behavior:
+
+- Block channel asks for confirmation.
+- Blocking adds the channel ID to `dvp_blocked_channels`.
+- Blocking affects future inserts only; existing rows remain.
+- Hide this video uses the existing `lyp_hidden` path.
+- Favorite channel is not shown until the future favorites tab exists.
+- For old History rows without a channel ID, either resolve the channel or disable channel actions.
+
+### 9.3 Background playback
+
+Android-only:
+
+- When the app goes to the background or the screen turns off, audio continues and video pauses.
+- Playback can be controlled from the notification, lock screen, headset, and Bluetooth controls.
+- No Picture-in-Picture in v1.
+
+### 9.4 Sleep timer (“On Time”)
+
+Android-only:
+
+- The user can set a playback duration, for example 30 minutes.
+- The player shows the remaining time.
+- Playback stops when the countdown reaches zero.
+- The timer can be cancelled or extended.
+- It continues while the app is in the background or the screen is off.
+- The timer is stored locally on the device, not written to Rack.
+
+### 9.5 Upload-date labels
+
+Show upload-date labels as follows:
+
+- Uploads less than one hour old: `Xm ago`.
+- Uploads less than 24 hours old: `Xh ago`.
+- Uploads 24 hours old or more: `YYYY-MM-DD`.
+- Values that contain only a date remain `YYYY-MM-DD`.
+
+This applies to the feed, search results, and related-video lists wherever those lists remain available as discovery/source results.
+
+---
+
+## 10. Open decisions
+
+The following items are not settled by the source requirements and must not be silently treated as decided.
+
+### 10.1 History exclusion during feed insertion
+
+Two alternatives:
+
+1. Skip any video already in history.
+2. Skip only videos with `done = true`.
+
+The Feed v2 proposal is to skip any history entry, keeping the feed as a discovery surface and History as the place for started and finished videos. This remains an open decision.
+
+The current read behavior filters out history videos.
+
+### 10.2 Blocked-channel read filtering
+
+Current decision: insert-only.
+
+Existing feed rows from a newly blocked channel remain visible until pruned. Immediate hiding of existing rows may be considered in a future phase.
+
+### 10.3 Autoplay fallback when a source list ends
+
+Current behavior for a video opened without a source list is to fall back to the first related video.
+
+Decide whether to keep this in-memory fallback or change it to use the feed or stop playback.
+
+### 10.4 Channel ID fallback
+
+If NewPipe only provides a handle URL, decide what normalized fallback channel key to use. Any fallback may fail to match every URL form.
+
+### 10.5 Favorites behavior
+
+Favorites are deferred. When implemented, decide whether they should:
+
+- Star channels.
+- Filter to favorite channels.
+- Boost favorite-channel videos in the feed.
+
+Do not add a Favorite action in this phase.
+
+### 10.6 Linux migration and legacy transition
+
+Decide when Linux will be updated to read `dvp_videos`, apply the same filters, and use the same channel IDs. Also decide whether Linux needs dual-write during migration.
+
+Until that follow-up is implemented, Linux `0.19.4` continues using `lyp_feed`; blocked channels do not affect Linux.
+
+### 10.7 Feed read cap
+
+The proposed cap is 200 or 500 rows. The implementation must choose and document one.
+
+### 10.8 Rack integer width for view counts
+
+Verify whether Rack's `INT` is 64-bit. If it is not, use `d1` for view counts because views can exceed 2.1 billion.
+
+---
+
+## 11. Android permissions
 
 - `INTERNET` — Rack and YouTube access.
 - `POST_NOTIFICATIONS` — playback notification on Android 13+.
@@ -155,14 +556,73 @@ Android-only features:
 - `FOREGROUND_SERVICE_MEDIA_PLAYBACK` — required foreground service type on Android 14+.
 - `WAKE_LOCK` — keep the CPU awake during playback.
 
-## Android SDK levels
+---
 
-- `minSdk`: 26 (Android 8.0)
-- `targetSdk`: 36 (Android 16)
-- `compileSdk`: 36
+## 12. Platform rollout and compatibility
 
-## UI
-- Upload-date labels: show `Xm ago` for uploads less than one hour old,
-  `Xh ago` for uploads less than 24 hours old, and `YYYY-MM-DD` from
-  24 hours onward. Values that contain only a date remain `YYYY-MM-DD`.
-  This applies to the feed, search results, and related-video lists.
+### 12.1 Android first
+
+Feed v2 is implemented on Android first.
+
+Android Feed v2:
+
+- Reads and writes `dvp_videos`.
+- Uses `dvp_blocked_channels`.
+- Keeps legacy tables required by existing behavior.
+- Removes the Related section from the player.
+- Shows the video/channel information block.
+- Provides the video-row context menu.
+
+### 12.2 Linux follow-up
+
+Linux Feed v2 is explicitly out of scope for the Android-first phase.
+
+The planned Linux follow-up is to:
+
+- Read `dvp_videos`.
+- Apply the same hidden/history filters.
+- Use the same channel IDs and blocked-channel rules.
+- Determine whether a dual-write transition is needed.
+
+Old Linux clients do not know `dvp_videos`, `dvp_blocked_channels`, or `dvp_favorite_channels`.
+
+---
+
+## 13. Acceptance criteria
+
+### 13.1 Existing application and Rack requirements
+
+- Rack URL defaults to `https://rack.sske.workers.dev/api`.
+- Setup requires a write token and validates write access before saving.
+- Rack credentials are stored in app-private storage.
+- Rack is required at startup; the app does not operate offline.
+- Android writes only the specified Android-supported configuration fields.
+- Resume-on-launch saves and restores state according to Section 5.1.
+- Autoplay-next follows the configured behavior and does not trigger after manual stop, errors, or sleep-timer stop.
+- History rows are created/updated when playback starts and marked done when playback finishes.
+
+### 13.2 Feed v2
+
+- A video discovered from search or related results is inserted into `dvp_videos` once, keyed by video ID.
+- Hidden videos, history videos (subject to the open decision), and blocked-channel videos are skipped on insert.
+- The Home feed filters hidden and history videos on read.
+- The feed is ordered by `i1 desc`.
+- Feed rows are capped at the selected implementation limit.
+- Blocking a channel prevents new videos from that channel from being inserted.
+- Existing feed rows from a newly blocked channel remain until pruned.
+- Unblocking only affects future inserts.
+- Rows older than one month by `v1` are pruned from `dvp_videos`.
+- Pruning never deletes unrelated tables and every Rack delete is filtered by `c1` or `id`.
+- The player shows video/channel information and has no Related section.
+- Long-press and overflow open the context menu with Block channel and Hide this video.
+- Block channel requires confirmation.
+- Old clients continue to work with `lyp_feed` until it is retired.
+- Android implements Feed v2 first; Linux migration remains a follow-up.
+
+---
+
+## 14. Change-control note
+
+This consolidated document combines the original project requirements with the Feed v2 draft. Where Feed v2 explicitly changes the earlier design, the Feed v2 decision takes precedence for the Android-first phase. Unresolved items remain listed in Section 10 rather than being guessed.
+
+The human owner must update this document when requirements change. The LLM must not edit this document; implementation notes and feature status belong in `agents/llm.md`.
