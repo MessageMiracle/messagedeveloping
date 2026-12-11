@@ -46,7 +46,7 @@ it. `agents/llm.md` is for the LLM; all feature notes belong there.
 External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (playback),
 `ffmpeg` (via yt-dlp, audio/video muxing), `wpctl` (audio devices), `fc-match` (fonts).
 
-### Android app (Kotlin, planned)
+### Android app (Kotlin, current)
 
 | Library | Purpose |
 |---|---|
