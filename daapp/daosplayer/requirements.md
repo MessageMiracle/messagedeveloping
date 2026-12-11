@@ -654,6 +654,14 @@ Old Linux clients do not know `dvp_videos`, `dvp_blocked_channels`, or `dvp_favo
 - Block channel requires confirmation.
 - Old clients continue to work with `lyp_feed` until it is retired.
 - Android implements Feed v2 first; Linux migration remains a follow-up.
+- 
+### 13.3 Player description and comments
+
+- The player shows a collapsible description without an extra network request.
+- The first page of comments loads after playback starts without blocking playback.
+- Comment loading, failure, and disabled states are visible.
+- Comments are not persisted in Rack.
+- No pagination, replies, posting, likes, or sorting controls are shown in v1.
 
 ---
 
