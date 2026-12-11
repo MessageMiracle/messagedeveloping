@@ -95,14 +95,16 @@ External programs: `yt-dlp` (search, stream extraction, download), `libmpv` (pla
   the setup screen open.
 - Save them in app-private storage. The token must not be readable by other apps.
 - Provide a settings screen to change or clear the credentials.
-- Android writes only `quality` and `audio_only` in `lyp_config`; it never writes
-  `ao`, `audio_device`, `font`, or `mode`.
+- Android writes `quality`, `audio_only`, and `resume_on_launch` from Settings, and
+  `resume_state` from the playback service, in `lyp_config`; it never writes `ao`,
+  `audio_device`, `font`, or `mode`.
 - PC and phone share the same Rack tables and merge rules; changes appear on the
   next full sync.
 - Rack is required at startup. The app does not work offline. If Rack is
   unreachable, show an error and retry or exit.
-- Configuration, state, and history live in Rack. Local storage holds only the
-  credentials and temporary caches.
+- Configuration, state, and history live in Rack. 
+- Local storage holds only the credentials, the device-local sleep timer, the
+  content-region override, and temporary caches.
 
 ## Features
 
