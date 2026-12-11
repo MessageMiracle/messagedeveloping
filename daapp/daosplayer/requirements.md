@@ -122,6 +122,21 @@ search, history, recommendations, hidden videos, quality and audio settings).
   when the app is closed while paused; leaving while it still plays keeps it for the
   mini-player. Hidden, done, unavailable, or near-end states stay on Home.
 
+- Autoplay next: a shared Settings switch, `autoplay_next` in `lyp_config`
+  (`yes`/`no`, default `no`).
+- When on and the current video reaches its natural end, including in the background,
+  resolve and play the next video in the current list (feed, search, history, or
+  related videos). If the video was opened without a source list, use the first
+  related video.
+- When off, stop at the end. Manual stop, playback errors, and the sleep timer do not
+  start the next video.
+- If there is no next video, or it cannot be resolved, stop on the finished video.
+  Do not loop or retry endlessly.
+- Skip hidden videos when choosing the next item.
+- The next video uses the current quality and audio-only settings. The resume state
+  follows the next video.
+
+  
 
 Android-only features:
 
