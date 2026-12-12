@@ -205,3 +205,17 @@ The following details have not yet been defined and can be decided during develo
 - Other implementation details not specified in these requirements.
 
 These decisions must be recorded in `agents/llm.md` as they are discussed and agreed upon.
+
+## 10. Operations — retention job
+
+The Pocket website has no delete feature. This section describes an operator job that runs outside
+the user-facing product.
+
+- A scheduled job runs once a day.
+- It deletes posts older than 100 days, together with their images.
+- It deletes images that were uploaded but never attached to a post, after 1 day.
+- It is not an API action. Users cannot call it, and neither client exposes it.
+- Deletion is permanent.
+- Where §3.2 and §6.4 say posts are stored indefinitely, this section sets the storage lifetime:
+  100 days. This is the only place where deletion is defined.
+
