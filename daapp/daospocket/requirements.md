@@ -1,23 +1,118 @@
-# daos pocket — Requirements
+# Pocket — Requirements
 
-## 1. Document ownership
+## 1. Project Overview
 
-This document is human-owned and serves as the authoritative source of project requirements.
+**Name:** Pocket
 
-The following rules are mandatory:
+**Description:** A lightweight tool for sharing text and images between multiple devices.
 
-1. **Human ownership:** Only a human may create, edit, or modify `requirements.md`.
-2. **Read-only for AI:** AI agents may read and reference `requirements.md`, but must never modify, overwrite, rename, or delete it.
-3. **AI requirements copy:** Before implementing the project, the AI agent must copy all requirements from `requirements.md` into `agents/llm.md` in the project's own repository.
-4. **AI-owned implementation document:** The AI agent may create and maintain `agents/llm.md`. It must contain all requirements from `requirements.md`, preserving their original meaning and intent.
-5. **No silent omissions:** The AI must not omit, simplify, reinterpret, or silently change any requirement when creating `agents/llm.md`.
-6. **Conflict resolution:** If `requirements.md` and `agents/llm.md` differ, `requirements.md` always takes precedence. The AI must update `agents/llm.md` to match the human-owned document.
-7. **Implementation handoff:** Both `requirements.md` and `agents/llm.md` must be included when handing the project to another LLM or AI agent for implementation.
+**Tagline:** Drop. Pick up. Anywhere.
 
-### 1.1 Source of truth
+Pocket is a simple online sharing tool that allows users to transfer text and images between their devices.
 
-`requirements.md` is the single source of truth for project requirements.
+It works like an online clipboard: users can put content into Pocket from one device and access it from another.
 
-`agents/llm.md` is a project-local copy intended to provide implementation context to AI agents. It does not replace or supersede the original document.
+## 2. Target Platforms
 
-An AI agent must never treat permission to maintain `agents/llm.md` as permission to modify `requirements.md`.
+Pocket must support two platforms.
+
+### 2.1 Website
+
+- Build a web application.
+- Host and serve the website using Cloudflare Workers Static Assets.
+- The website must work on desktop and mobile browsers.
+
+### 2.2 Android Application
+
+- Build a native Android application.
+- Use Kotlin as the programming language.
+- Build the Android APK for ARM64 (`arm64-v8a`) devices only.
+
+## 3. Access and Privacy
+
+- Pocket is a public sharing tool.
+- No account, login, or password is required.
+- Users must be able to access shared content without authentication.
+- Anyone with access to a Pocket URL can view the shared content.
+- Users must not store passwords, private information, or other sensitive data in Pocket.
+- The application must clearly communicate that shared content is publicly accessible.
+
+## 4. Architecture and Technology
+
+### 4.1 Cloudflare Worker
+
+- Use a single Cloudflare Worker as the application backend.
+- The Worker must serve the website and handle API requests.
+- Use Cloudflare Workers Static Assets to serve website files.
+- The Worker must provide a common API for both the website and Android application.
+
+### 4.2 Durable Objects
+
+- Use Cloudflare Durable Objects with SQLite as the application's primary and only storage system.
+- Store text, images, and related metadata in Durable Objects.
+- Use Durable Objects for all application data storage.
+- Do not use Cloudflare D1.
+- Do not use Cloudflare R2.
+- Do not introduce additional databases or storage services.
+
+### 4.3 Shared Backend
+
+- Both the website and Android application must communicate with the same Worker API.
+- Business logic and data operations must be handled by the backend.
+- The website and Android application must provide consistent functionality.
+
+## 5. Main Goals
+
+- Keep the application simple and easy to use.
+- Make sharing content between devices quick and convenient.
+- Support both text and images.
+- Provide a consistent experience across the website and Android application.
+- Avoid unnecessary features and complexity.
+
+## 6. Core Features
+
+### 6.1 Text Sharing
+
+- Users can put text into Pocket.
+- Users can access and copy that text from another device.
+- Text should be easy to read and copy.
+
+### 6.2 Image Sharing
+
+- Users can put images into Pocket.
+- Users can view and retrieve images from another device.
+- Images should be displayed properly.
+
+### 6.3 Cross-device Access
+
+- Content added from one device must be accessible from other devices.
+- Users should not need to transfer content manually between devices.
+
+## 7. User Experience
+
+- The interface must be simple and intuitive.
+- Adding and retrieving content should require as few steps as possible.
+- The application should work on different screen sizes and devices.
+- Avoid unnecessary UI elements and complicated workflows.
+
+## 8. Scope
+
+Pocket is primarily a lightweight tool for temporarily sharing text and images between devices.
+
+It is not intended to become a full file-storage, document-management, or social-media platform.
+
+## 9. Open Decisions
+
+The following details have not yet been defined and can be decided during development discussions:
+
+- How shared content is identified and accessed.
+- Whether content expires or stays until manually deleted.
+- Maximum text and image sizes.
+- Whether multiple items can be stored at once.
+- How content is organized and displayed.
+- How Durable Objects are organized and assigned.
+- How public access and content modification/deletion permissions work.
+- Android minimum supported version.
+- API design and communication details.
+
+These decisions must be recorded in `agents/llm.md` as they are discussed and agreed upon.
