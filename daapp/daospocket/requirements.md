@@ -157,8 +157,8 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 - After successful image uploads, create one submission record containing the text and references to the uploaded images.
 - Do not create a completed submission record if its required image uploads fail.
 
-### 6.3 Viewing Submissions
-- Users can view all submissions in a Pocket.
+### 6.3 Viewing Posts
+- Users can view all posts.
 - Display each submission's text and associated images together.
 - Users can copy text and view or retrieve images.
 - Submissions should be displayed in a clear and understandable order.
@@ -172,7 +172,7 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 - Committed submissions remain stored indefinitely.
 
 ### 6.5 Cross-device Access
-- Submissions created from one device must be accessible from other devices.
+- A post created on one device must be accessible from other devices.
 - Both the website and Android application must provide consistent submission and retrieval functionality.
 
 ## 7. User Experience
@@ -184,7 +184,7 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 
 ## 8. Scope
 
-Pocket is a lightweight tool for sharing text and images between devices through Pockets containing multiple immutable submissions.
+Pocket is a small public feed of text and image posts, used to move content between your own devices.
 
 It is designed for simple, permanent, append-only sharing.
 
@@ -194,7 +194,6 @@ It is not intended to become a full file-storage, document-management, or social
 
 The following details have not yet been defined and can be decided during development discussions:
 
-- How shared Pockets are identified and accessed.
 - Maximum text size per submission.
 - Image processing, including re-encoding, resizing, and EXIF stripping.
 - How content is organized and displayed.
