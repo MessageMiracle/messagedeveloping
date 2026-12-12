@@ -33,18 +33,19 @@ Pocket must support two platforms.
 ### 3.1 Public Access
 - Pocket is a completely public and anonymous sharing tool.
 - No user accounts, login, passwords, API tokens, Bearer tokens, or any other authentication credentials are required.
-- Anyone can create a new Pocket.
-- Anyone with a Pocket URL can access its contents.
-- Pocket URLs must use randomly generated, unguessable identifiers.
+- Everyone who opens the page sees the same posts.
+- There is no "create a pocket" step and no pocket link.
+- The page shows the form and the posts.
+- Anyone can add a post.
 - Users must not store passwords, private information, or other sensitive data in Pocket.
 
 ### 3.2 Content Permissions and Immutability
 
-- Anyone with a Pocket URL can view its contents.
-- Anyone with a Pocket URL can create new submissions.
+- Anyone who opens the page can view all posts.
+- Anyone who opens the page can add a post.
 - All visitors have equal permissions.
 - There is no concept of an owner, administrator, or editor.
-- A Pocket can contain multiple submissions.
+- A Pocket is one post. It is not a container of posts.
 - Each submission contains one text field and up to 9 images.
 - A submission is valid if it contains at least one character of text or at least one image.
 - Text-only submissions are allowed.
@@ -55,13 +56,13 @@ Pocket must support two platforms.
 - Once a submission is committed, it must be immutable.
 - Committed submissions must never be modified or overwritten.
 - Users cannot edit or delete committed submissions.
-- New submissions are appended to the Pocket without changing existing submissions.
+- New posts are added at the top of the page without changing existing posts.
 - Pocket does not implement automatic content expiration or deletion.
 - Committed submissions remain stored indefinitely.
 
 ### 3.3 Public Access Warning
-- The application must clearly inform users that Pocket content is publicly accessible.
-- Users must understand that anyone with the Pocket URL can view and add content.
+- The application must clearly inform users that every post is public.
+- Users must understand that anyone can read every post.
 - The warning must be visible before users start sharing content.
 
 ## 4. Architecture and Technology
@@ -130,14 +131,13 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 
 ## 6. Core Features
 
-### 6.1 Pocket and Submissions
-- A Pocket can contain multiple submissions.
-- Each submission contains one text field and up to 9 images.
-- Users can create multiple submissions in the same Pocket.
-- Each submission is stored as a separate record.
-- Each submission must have its own unique identifier and creation timestamp.
+### 6.1 Posts
+- A Pocket is one post.
+- Each post contains one text field and up to 9 images.
+- Each post is stored as a separate record.
+- Each post must have its own unique identifier and creation timestamp.
 
-### 6.2 Creating a Submission
+### 6.2 Creating a Post
 - Provide one text area for entering text.
 - Allow users to paste images or select images from their device.
 - Allow up to 9 images in one submission.
