@@ -63,7 +63,7 @@ Pocket must support two platforms.
 ### 3.3 Public Access Warning
 - The application must clearly inform users that every post is public.
 - Users must understand that anyone can read every post.
-- The warning must be visible before users start sharing content.
+- The warning must also say that posts are removed after 100 days.
 
 ## 4. Architecture and Technology
 
@@ -216,6 +216,6 @@ the user-facing product.
 - It deletes images that were uploaded but never attached to a post, after 1 day.
 - It is not an API action. Users cannot call it, and neither client exposes it.
 - Deletion is permanent.
-- Where §3.2 and §6.4 say posts are stored indefinitely, this section sets the storage lifetime:
-  100 days. This is the only place where deletion is defined.
+- Where §3.2, §6.4 and §8 say posts are stored indefinitely or permanently, this section sets the
+  storage lifetime: 100 days. This is the only place where deletion is defined.
 
