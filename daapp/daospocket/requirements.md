@@ -96,7 +96,7 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 
 - Pocket's API must strictly follow the DA Ecosystem Protocol specification.
 - Pocket must identify itself as the `pocket` service.
-- Use the protocol version specified by the protocol document.
+- Pocket uses DA Ecosystem Protocol version v1, as specified in section 4.4.2.
 - Implement the endpoints and request/response formats defined by the protocol.
 - Implement `GET /meta` for service metadata, as specified by the protocol.
 - Both the website and Android application must communicate using this protocol.
@@ -140,7 +140,11 @@ Pocket must support public access without authentication, subject to the explici
 ### 6.2 Creating a Submission
 - Provide one text area for entering text.
 - Allow users to paste images or select images from their device.
-- Allow up to 9 images in one submission.
+**Image constraints:**
+- Maximum image size: 7,000,000 bytes per image, inclusive.
+- Supported image formats: JPEG, PNG, WebP, and GIF.
+- SVG and other image formats are not supported.
+- Images must be uploaded as binary data through the `/raw` endpoint, not as Base64 data inside the JSON API envelope.
 - A submission must contain at least one character of text or at least one image.
 - Text-only, image-only, and text-plus-image submissions are allowed.
 - Empty submissions must be rejected.
@@ -189,8 +193,7 @@ The following details have not yet been defined and can be decided during develo
 
 - How shared Pockets are identified and accessed.
 - Maximum text size per submission.
-- Maximum image size.
-- Supported image formats and image processing.
+- Image processing, including re-encoding, resizing, and EXIF stripping.
 - How content is organized and displayed.
 - How Durable Objects are organized and assigned.
 - How images are retrieved and displayed by the website.
