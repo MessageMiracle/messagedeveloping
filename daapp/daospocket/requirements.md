@@ -102,6 +102,14 @@ Pocket must support public access without authentication, subject to the explici
 - This is an explicit Pocket-specific exception to the protocol's authentication requirements.
 - All other applicable DA Ecosystem Protocol requirements remain in effect.
 
+### 4.4.2 Protocol Version and Endpoints
+
+- Pocket uses DA Ecosystem Protocol version `v1`.
+- Pocket must implement `POST /api` for protocol-compliant JSON requests.
+- Pocket must implement `POST /raw` for protocol-compliant raw binary data transfers.
+- Pocket must implement `GET /meta` for service metadata.
+- Request headers, payloads, responses, and other protocol details must follow the v1 specification.
+
 ## 5. Main Goals
 
 - Keep the application simple and easy to use.
