@@ -165,12 +165,17 @@ It is not intended to become a full file-storage, document-management, or social
 The following details have not yet been defined and can be decided during development discussions:
 
 - How shared content is identified and accessed.
-- Whether content expires or stays until manually deleted.
-- Maximum text and image sizes.
-- Whether multiple items can be stored at once.
+- Maximum text size.
+- Maximum image size.
+- Maximum number of images per Pocket (9 is a possible starting limit).
+- Supported image formats and image processing.
+- How content expires and its retention period.
+- Whether expiration is handled by a separate Worker outside the Pocket project.
 - How content is organized and displayed.
 - How Durable Objects are organized and assigned.
 - Android minimum supported version.
-- API design and communication details.
+- Detailed API actions and payload schemas.
+- Image retrieval and display implementation for the website.
+- Rate limits and abuse prevention.
 
 These decisions must be recorded in `agents/llm.md` as they are discussed and agreed upon.
