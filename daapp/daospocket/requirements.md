@@ -78,7 +78,7 @@ Pocket must support two platforms.
 - Both the website and Android application must communicate with the same Worker API.
 - Business logic and data operations must be handled by the backend.
 - The website and Android application must provide consistent functionality.
-- 
+
 ## 4.4 DA Ecosystem Protocol
 
 **Protocol Specification:**
@@ -145,7 +145,6 @@ The following details have not yet been defined and can be decided during develo
 - Whether multiple items can be stored at once.
 - How content is organized and displayed.
 - How Durable Objects are organized and assigned.
-- How public access and content modification/deletion permissions work.
 - Android minimum supported version.
 - API design and communication details.
 
