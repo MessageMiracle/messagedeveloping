@@ -39,16 +39,19 @@ Pocket must support two platforms.
 - Users must not store passwords, private information, or other sensitive data in Pocket.
 
 ### 3.2 Content Permissions and Immutability
+
 - Anyone with a Pocket URL can view its contents.
-- Anyone with a Pocket URL can add new content.
+- Anyone with a Pocket URL can create new submissions.
 - All visitors have equal permissions.
 - There is no concept of an owner, administrator, or editor.
-- Each Pocket contains one text field and supports a maximum of 9 images.
-- Once content is committed, it must be immutable.
-- Committed content must never be modified or overwritten.
-- Users cannot edit or delete committed content.
-- New content must be appended without changing previously committed content.
+- A Pocket can contain multiple submissions.
+- Each submission contains one text field and up to 9 images.
+- Once a submission is committed, it must be immutable.
+- Committed submissions must never be modified or overwritten.
+- Users cannot edit or delete committed submissions.
+- New submissions are appended to the Pocket without changing existing submissions.
 - Pocket does not implement automatic content expiration or deletion.
+- Committed submissions remain stored indefinitely.
 
 ### 3.3 Public Access Warning
 - The application must clearly inform users that Pocket content is publicly accessible.
@@ -121,34 +124,39 @@ Pocket must support public access without authentication, subject to the explici
 
 ## 6. Core Features
 
-### 6.1 Pocket Content
-- Each Pocket contains one text field.
-- Each Pocket can contain multiple images.
-- The text field and images belong to the same Pocket.
-- Users can add content to an existing Pocket.
-- Adding new content must not modify previously committed content.
+### 6.1 Pocket and Submissions
+- A Pocket can contain multiple submissions.
+- Each submission contains one text field and up to 9 images.
+- Users can create multiple submissions in the same Pocket.
+- Each submission is stored as a separate record.
+- Each submission must have its own unique identifier and creation timestamp.
 
-### 6.2 Text Sharing
-- Users can add text to a Pocket.
-- Users can access and copy the text from another device.
-- Text should be easy to read and copy.
+### 6.2 Creating a Submission
+- Provide one text area for entering text.
+- Allow users to paste images or select images from their device.
+- Allow up to 9 images in one submission.
+- Provide a Submit button to commit the submission.
+- When submitted, upload the selected images first.
+- After successful image uploads, create one submission record containing the text and references to the uploaded images.
+- Do not create a completed submission record if its required image uploads fail.
 
-### 6.3 Image Sharing
-- Users can add multiple images to a Pocket.
-- Users can view and retrieve images from another device.
-- Images should be displayed properly.
-- The maximum number of images per Pocket must be limited. The exact limit remains undecided.
+### 6.3 Viewing Submissions
+- Users can view all submissions in a Pocket.
+- Display each submission's text and associated images together.
+- Users can copy text and view or retrieve images.
+- Submissions should be displayed in a clear and understandable order.
 
 ### 6.4 Immutable and Append-only Storage
-- Pocket uses an append-only content model.
-- Once committed, content must never be modified or overwritten.
-- New content is appended to the existing Pocket.
+- Each successful submission is permanent and immutable.
+- Once committed, its text, image references, and associated content must never be modified or overwritten.
+- Users cannot edit or delete existing submissions.
+- New submissions must be appended as new records.
 - Pocket does not implement automatic expiration or deletion.
-- Committed content remains stored indefinitely under Pocket's own retention behavior.
+- Committed submissions remain stored indefinitely.
 
 ### 6.5 Cross-device Access
-- Content added from one device must be accessible from other devices.
-- Users should not need to transfer content manually between devices.
+- Submissions created from one device must be accessible from other devices.
+- Both the website and Android application must provide consistent submission and retrieval functionality.
 
 ## 7. User Experience
 
@@ -159,7 +167,9 @@ Pocket must support public access without authentication, subject to the explici
 
 ## 8. Scope
 
-Pocket is primarily a lightweight tool for temporarily sharing text and images between devices.
+Pocket is a lightweight tool for sharing text and images between devices through Pockets containing multiple immutable submissions.
+
+It is designed for simple, permanent, append-only sharing.
 
 It is not intended to become a full file-storage, document-management, or social-media platform.
 
@@ -167,18 +177,16 @@ It is not intended to become a full file-storage, document-management, or social
 
 The following details have not yet been defined and can be decided during development discussions:
 
-- How shared content is identified and accessed.
-- Maximum text size.
+- How shared Pockets are identified and accessed.
+- Maximum text size per submission.
 - Maximum image size.
-- Maximum number of images per Pocket (9 is a possible starting limit).
 - Supported image formats and image processing.
-- How content expires and its retention period.
-- Whether expiration is handled by a separate Worker outside the Pocket project.
 - How content is organized and displayed.
 - How Durable Objects are organized and assigned.
-- Android minimum supported version.
-- Detailed API actions and payload schemas.
-- Image retrieval and display implementation for the website.
+- How images are retrieved and displayed by the website.
+- API action names and payload details.
 - Rate limits and abuse prevention.
+- Android minimum supported version.
+- Other implementation details not specified in these requirements.
 
 These decisions must be recorded in `agents/llm.md` as they are discussed and agreed upon.
