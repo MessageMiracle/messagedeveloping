@@ -96,7 +96,7 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 
 - Pocket's API must strictly follow the DA Ecosystem Protocol specification.
 - Pocket must identify itself as the `pocket` service.
-- Pocket uses DA Ecosystem Protocol version \v1`, as specified in section 4.4.2.`
+- Pocket uses DA Ecosystem Protocol version `v1`, as specified in section 4.4.2.
 - Implement the endpoints and request/response formats defined by the protocol.
 - Implement `GET /meta` for service metadata, as specified by the protocol.
 - Both the website and Android application must communicate using this protocol.
