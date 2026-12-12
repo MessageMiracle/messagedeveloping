@@ -35,7 +35,10 @@ Initial development focuses entirely on local Android functionality. Cloud synch
 
 ## 5. Application
 
-- Android ARM64.
+- App name: daos launcher.
+- Application ID: com.daos.launcher.
+- Android ARM64 (`arm64-v8a` only).
+- Minimum Android version: 8.0 (API 26).
 - Kotlin.
 - Jetpack Compose.
 - Room database.
