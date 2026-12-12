@@ -16,32 +16,39 @@ Initial development focuses entirely on local Android functionality. Cloud synch
 - Display application icons with labels that stay readable over the wallpaper.
 - Add applications from the installed application list.
 - Remove applications from the desktop without uninstalling them.
-- No artificial limit on desktop icons.
-- Icons are placed on a 4-column grid with unlimited rows. Empty cells are allowed.
+- The desktop has a fixed capacity based on the screen size.
+- Icons are placed on a 4-column grid with only the rows that fit on the screen. Empty cells are allowed.
 - Each app appears only once, either on the desktop or inside one folder.
-- Normal swipes scroll the desktop.
+- The desktop does not scroll. All icons must fit on one screen.
 - Long-press then move to drag an icon. Releasing without moving opens the long-press menu.
 - Drag an app to an empty cell to move it.
 - Drag an app onto another app to create a folder containing both apps. The new folder takes the target app's cell.
 - Drag an app onto a folder to move the app into that folder.
 - Drag a folder only to an empty cell. Dropping a folder on another icon or folder is invalid and returns it to its previous cell.
 - Valid drop targets are highlighted during a drag.
-- The desktop scrolls automatically when dragging near the top or bottom edge.
+- Drag targets are limited to the visible cells.
 - There are no bottom action buttons.
 - Long-press an empty area of the desktop to open an "Add icons" menu, then choose an app from the installed application list.
 - Long-press an app icon to open a menu with "Remove from desktop".
 - Long-press a folder icon to open a menu with "Rename" and "Delete folder".
 - The app picker lists only applications that are not already placed, and adds one application at a time.
+- When the desktop is full, adding another icon or moving an app out of a folder is declined with a message.
 
 ## 3. Folders
 
 - Create folders by dragging one app onto another app.
 - New folders are named "Folder" by default.
-- Name and rename folders.
-- Add applications by dragging them onto a folder or from inside the folder.
+- Folder icons show a small preview of the apps inside.
+- Open a folder in a compact panel over the desktop, not a full-screen page.
+- The folder panel grid may scroll when the folder has many apps.
+- The folder panel has no Add, Rename, or Delete buttons.
+- Name and rename folders. Tap the folder title inside the folder panel to rename it, or use the desktop long-press menu.
+- Add applications by dragging them onto a folder.
 - Remove applications from a folder by moving them back to the desktop.
 - Long-press an app inside a folder to move it back to the desktop.
-- Open and delete folders.
+- Long-press then drag an app onto another app inside the folder to reorder it.
+- Long-press then drag an app outside the folder panel to move it back to the desktop.
+- Open and delete folders. Delete a folder from its desktop long-press menu.
 - Deleting folders must not uninstall applications. Their apps return to the desktop.
 - Deleting a non-empty folder asks for confirmation.
 - Folders contain applications only. Folders cannot contain other folders.
