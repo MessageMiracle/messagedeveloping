@@ -63,16 +63,19 @@ Pocket must support two platforms.
 - 
 ## 4.4 DA Ecosystem Protocol
 
-- Pocket's API must follow the DA Ecosystem Protocol Specification v2.1.
+**Protocol Specification:**
+
+https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/da-system-protocol.md
+
+- Pocket's API must strictly follow the DA Ecosystem Protocol specification.
 - Pocket must identify itself as the `pocket` service.
-- Use protocol version `v1`.
-- Implement `POST /api` for JSON requests.
-- Implement `POST /raw` for binary data transfers.
-- Implement `GET /meta` for service metadata.
-- Follow the protocol's request, response, ACK, and NACK formats.
-- Support both direct client connections and gateway routing.
+- Use the protocol version specified by the protocol document.
+- Implement the endpoints and request/response formats defined by the protocol.
+- Implement `GET /meta` for service metadata, as specified by the protocol.
 - Both the website and Android application must communicate using this protocol.
-- Pocket must support public access without requiring users to provide authentication credentials. This must be handled consistently with the DA protocol's authentication rules.
+- Pocket-specific actions and payloads must follow the protocol's conventions.
+- Do not invent a separate communication protocol for Pocket.
+- Pocket must support public access without requiring users to provide account credentials. This must be implemented consistently with the protocol specification.
 
 ## 5. Main Goals
 
