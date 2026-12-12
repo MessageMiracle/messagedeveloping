@@ -114,11 +114,11 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 
 ### 4.4.2 Protocol Version and Endpoints
 
-- Pocket uses DA Ecosystem Protocol version `v1`.
+- Pocket uses DA Ecosystem Protocol version `V1`.
 - Pocket must implement `POST /api` for protocol-compliant JSON requests.
 - Pocket must implement `POST /raw` for protocol-compliant raw binary data transfers.
 - Pocket must implement `GET /meta` for service metadata.
-- Request headers, payloads, responses, and other protocol details must follow the v1 specification.
+- Request headers, payloads, responses, and other protocol details must follow the V1 specification.
 
 ## 5. Main Goals
 
