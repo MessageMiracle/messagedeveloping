@@ -140,19 +140,15 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 ### 6.2 Creating a Submission
 - Provide one text area for entering text.
 - Allow users to paste images or select images from their device.
+- Allow up to 9 images in one submission.
+
 **Image constraints:**
 - Maximum image size: 7,000,000 bytes per image, inclusive.
 - Supported image formats: JPEG, PNG, WebP, and GIF.
 - SVG and other image formats are not supported.
 - Images must be uploaded as binary data through the `/raw` endpoint, not as Base64 data inside the JSON API envelope.
+
 - A submission must contain at least one character of text or at least one image.
-- Text-only, image-only, and text-plus-image submissions are allowed.
-- Empty submissions must be rejected.
-- There is no minimum text length. A single character is sufficient.
-- Provide a Submit button to commit the submission.
-- When submitted, upload the selected images first.
-- After successful image uploads, create one submission record containing the text and references to the uploaded images.
-- Do not create a completed submission record if its required image uploads fail.
 
 ### 6.3 Viewing Submissions
 - Users can view all submissions in a Pocket.
