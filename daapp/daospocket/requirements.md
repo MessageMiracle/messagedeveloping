@@ -32,21 +32,22 @@ Pocket must support two platforms.
 
 ### 3.1 Public Access
 - Pocket is a completely public and anonymous sharing tool.
-- No user accounts, login, passwords, or authentication are required.
+- No user accounts, login, passwords, API tokens, Bearer tokens, or any other authentication credentials are required.
 - Anyone can create a new Pocket.
 - Anyone with a Pocket URL can access its contents.
 - Pocket URLs must use randomly generated, unguessable identifiers.
 - Users must not store passwords, private information, or other sensitive data in Pocket.
 
-### 3.2 Content Permissions
+### 3.2 Content Permissions and Immutability
 - Anyone with a Pocket URL can view its contents.
-- Anyone with a Pocket URL can add new text and images.
+- Anyone with a Pocket URL can add new content.
 - All visitors have equal permissions.
 - There is no concept of an owner, administrator, or editor.
+- Each Pocket contains a single text field and supports multiple images.
 - Once content is committed, it must be immutable.
-- Committed content must never be modified or overwritten by anyone.
-- Adding updated content must create a new item instead of changing an existing item.
-- No user can edit or delete committed content.
+- Committed content must never be modified or overwritten.
+- Users cannot edit or delete committed content.
+- Adding updated content requires creating a new Pocket or another supported sharing destination, without changing existing committed content.
 
 ### 3.3 Public Access Warning
 - The application must clearly inform users that Pocket content is publicly accessible.
