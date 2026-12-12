@@ -46,6 +46,12 @@ Pocket must support two platforms.
 - There is no concept of an owner, administrator, or editor.
 - A Pocket can contain multiple submissions.
 - Each submission contains one text field and up to 9 images.
+- A submission is valid if it contains at least one character of text or at least one image.
+- Text-only submissions are allowed.
+- Image-only submissions are allowed.
+- Submissions containing both text and images are allowed.
+- Empty submissions (no text and no images) must be rejected.
+- There is no minimum text length. A single character is sufficient.
 - Once a submission is committed, it must be immutable.
 - Committed submissions must never be modified or overwritten.
 - Users cannot edit or delete committed submissions.
@@ -135,6 +141,10 @@ Pocket must support public access without authentication, subject to the explici
 - Provide one text area for entering text.
 - Allow users to paste images or select images from their device.
 - Allow up to 9 images in one submission.
+- A submission must contain at least one character of text or at least one image.
+- Text-only, image-only, and text-plus-image submissions are allowed.
+- Empty submissions must be rejected.
+- There is no minimum text length. A single character is sufficient.
 - Provide a Submit button to commit the submission.
 - When submitted, upload the selected images first.
 - After successful image uploads, create one submission record containing the text and references to the uploaded images.
