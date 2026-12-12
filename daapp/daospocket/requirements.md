@@ -120,20 +120,30 @@ Pocket must support public access without authentication, subject to the explici
 
 ## 6. Core Features
 
-### 6.1 Text Sharing
+### 6.1 Pocket Content
+- Each Pocket contains one text field.
+- Each Pocket can contain multiple images.
+- The text field and images belong to the same Pocket.
+- Users can add content to an existing Pocket.
+- Adding new content must not modify previously committed content.
 
-- Users can put text into Pocket.
-- Users can access and copy that text from another device.
+### 6.2 Text Sharing
+- Users can add text to a Pocket.
+- Users can access and copy the text from another device.
 - Text should be easy to read and copy.
 
-### 6.2 Image Sharing
-
-- Users can put images into Pocket.
+### 6.3 Image Sharing
+- Users can add multiple images to a Pocket.
 - Users can view and retrieve images from another device.
 - Images should be displayed properly.
+- The maximum number of images per Pocket must be limited. The exact limit remains undecided.
 
-### 6.3 Cross-device Access
+### 6.4 Immutable Content
+- Once committed, text and image content must never be modified or overwritten.
+- Users cannot delete committed content.
+- The system must preserve the original committed content until it is removed through an approved system-level retention process.
 
+### 6.5 Cross-device Access
 - Content added from one device must be accessible from other devices.
 - Users should not need to transfer content manually between devices.
 
