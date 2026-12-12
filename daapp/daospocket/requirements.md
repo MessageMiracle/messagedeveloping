@@ -60,6 +60,19 @@ Pocket must support two platforms.
 - Both the website and Android application must communicate with the same Worker API.
 - Business logic and data operations must be handled by the backend.
 - The website and Android application must provide consistent functionality.
+- 
+## 4.4 DA Ecosystem Protocol
+
+- Pocket's API must follow the DA Ecosystem Protocol Specification v2.1.
+- Pocket must identify itself as the `pocket` service.
+- Use protocol version `v1`.
+- Implement `POST /api` for JSON requests.
+- Implement `POST /raw` for binary data transfers.
+- Implement `GET /meta` for service metadata.
+- Follow the protocol's request, response, ACK, and NACK formats.
+- Support both direct client connections and gateway routing.
+- Both the website and Android application must communicate using this protocol.
+- Pocket must support public access without requiring users to provide authentication credentials. This must be handled consistently with the DA protocol's authentication rules.
 
 ## 5. Main Goals
 
