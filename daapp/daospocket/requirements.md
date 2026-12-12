@@ -43,11 +43,12 @@ Pocket must support two platforms.
 - Anyone with a Pocket URL can add new content.
 - All visitors have equal permissions.
 - There is no concept of an owner, administrator, or editor.
-- Each Pocket contains a single text field and supports multiple images.
+- Each Pocket contains one text field and supports a maximum of 9 images.
 - Once content is committed, it must be immutable.
 - Committed content must never be modified or overwritten.
 - Users cannot edit or delete committed content.
-- Adding updated content requires creating a new Pocket or another supported sharing destination, without changing existing committed content.
+- New content must be appended without changing previously committed content.
+- Pocket does not implement automatic content expiration or deletion.
 
 ### 3.3 Public Access Warning
 - The application must clearly inform users that Pocket content is publicly accessible.
@@ -138,10 +139,12 @@ Pocket must support public access without authentication, subject to the explici
 - Images should be displayed properly.
 - The maximum number of images per Pocket must be limited. The exact limit remains undecided.
 
-### 6.4 Immutable Content
-- Once committed, text and image content must never be modified or overwritten.
-- Users cannot delete committed content.
-- The system must preserve the original committed content until it is removed through an approved system-level retention process.
+### 6.4 Immutable and Append-only Storage
+- Pocket uses an append-only content model.
+- Once committed, content must never be modified or overwritten.
+- New content is appended to the existing Pocket.
+- Pocket does not implement automatic expiration or deletion.
+- Committed content remains stored indefinitely under Pocket's own retention behavior.
 
 ### 6.5 Cross-device Access
 - Content added from one device must be accessible from other devices.
