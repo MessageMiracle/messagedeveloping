@@ -91,7 +91,15 @@ https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/d
 - Both the website and Android application must communicate using this protocol.
 - Pocket-specific actions and payloads must follow the protocol's conventions.
 - Do not invent a separate communication protocol for Pocket.
-- Pocket must support public access without requiring users to provide account credentials. This must be implemented consistently with the protocol specification.
+Pocket must support public access without authentication, subject to the explicit Pocket-specific authentication exception defined in section 4.4.1.
+
+### 4.4.1 Authentication Exception
+
+- Pocket does not require Bearer tokens, API tokens, user credentials, or any other authentication credentials.
+- The Bearer-token authentication mechanism defined by the DA Ecosystem Protocol is intentionally not used by Pocket.
+- All Pocket API operations must be accessible without authentication.
+- This is an explicit Pocket-specific exception to the protocol's authentication requirements.
+- All other applicable DA Ecosystem Protocol requirements remain in effect.
 
 ## 5. Main Goals
 
