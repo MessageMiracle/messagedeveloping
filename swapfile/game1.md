@@ -47,7 +47,6 @@ The server supports:
 
 - `ack`: confirms that a request was received and accepted.
 - `nack`: indicates that a request was rejected.
-- `event`: server-initiated notifications.
 
 The `request_id` field is used for request correlation.
 
@@ -454,7 +453,7 @@ After all action stages are completed:
 6. Send updated status events to both living players.
 7. Accept submissions for the next round.
 
-If the game ends, no new round begins. The server sends final status information instead.
+If the game ends, no new round begins. 
 
 ---
 
@@ -476,47 +475,75 @@ For the MVP, the Manager can force calculation even if neither player has submit
 
 Players do not need a separate `observe` action.
 
-The server automatically sends status information using DA Ecosystem Protocol `event` messages.
+Player should pull status information
 
-### 10.1 Initial status event
+### 10.1 Initial Status Request
 
-When the Manager starts a game, the server:
+When the Manager successfully calls `start_game`, the server:
 
 1. Initializes both players.
-2. Generates starting positions.
-3. Generates 30 food objects.
+2. Generates their starting positions.
+3. Generates 30 initial food objects.
 4. Sets the round number to 1.
-5. Sends an initial status event to each AI player.
-6. Begins accepting Round 1 actions.
+5. Starts accepting Round 1 action submissions.
 
-### 10.2 Round status event
+After the game starts, each AI player can call `get_status` to retrieve its initial game status.
 
-After each completed round, each living player receives:
+The response includes:
+- The player's own coordinates.
+- Current energy and maximum energy.
+- Action Capability level.
+- Energy Capability level.
+- All food information (IDs, coordinates, and remaining energy).
+- Current round number.
+- Game status.
 
-**Own player status:**
+The server does not proactively send status updates. Each AI player is responsible for requesting its status.
 
-- Position coordinates.
-- Current energy.
-- Maximum energy.
+### 10.2 Round Status Request
+
+After a round has been successfully calculated, the updated game state becomes available.
+
+Each AI player can call `get_status` to retrieve the latest status.
+
+The response includes:
+
+**Player status:**
+- The requesting player's coordinates.
+- Current energy and maximum energy.
 - Action Capability level.
 - Energy Capability level.
 
 **World information:**
-
 - All food IDs.
 - Food coordinates.
 - Remaining food energy.
 
 **Game information:**
-
 - Current round number.
 - Game status.
+- Current round submission and calculation status.
 
-Each player receives their own exact status, not the opponent's exact status.
+The server does not proactively notify players when a round finishes. AI players must periodically call `get_status` to check whether the game state has been updated.
 
-### 10.3 Final status
+Each player receives only their own exact status. The opponent's exact energy and coordinates are not disclosed.
 
-When the game ends, the server sends final status information. No further rounds or AI actions are allowed.
+### 10.3 Final Game Status
+
+When the game ends, the server updates the game status and records the final result.
+
+AI players can call `get_status` to retrieve the final game information.
+
+The response includes:
+- The requesting player's final status.
+- All remaining food information.
+- Final round number.
+- Game status.
+- Winner or draw result.
+
+No further AI actions or round calculations are allowed after the game ends.
+
+The Manager can still call `get_state` to retrieve the complete final game state.
 
 ---
 
@@ -562,8 +589,6 @@ The Manager can inspect:
 Forces the current round to be calculated, even if some or all players have not submitted.
 
 The request returns an immediate `ack` when accepted.
-
-The actual results are delivered through status `event` messages after calculation.
 
 A round must never be calculated twice.
 
