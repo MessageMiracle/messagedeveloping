@@ -12,8 +12,9 @@ Initial development focuses entirely on local Android functionality. Cloud synch
 
 - One home screen.
 - Empty desktop on first launch.
-- Transparent home screen that shows the system wallpaper. Folder, picker, and menu screens use solid backgrounds.
-- Display application icons with labels that stay readable over the wallpaper.
+- Display the custom launcher background. Follow the specifications in [background.md](background.md).
+- Folder, picker, and menu screens use solid backgrounds.
+- Display application icons with readable labels.
 - Add applications from the installed application list.
 - Remove applications from the desktop without uninstalling them.
 - The desktop has a fixed capacity based on the screen size.
