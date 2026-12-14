@@ -29,7 +29,7 @@ Initial development focuses entirely on local Android functionality. Cloud synch
 - Valid drop targets are highlighted during a drag.
 - Drag targets are limited to the visible cells.
 - There are no bottom action buttons.
-- Long-press an empty area of the desktop to open an "Add icons" menu, then choose an app from the installed application list.
+- Long-press an empty area of the desktop to open a menu with "Add icons" and "Switch background".
 - Long-press an app icon to open a menu with "Remove from desktop".
 - Long-press a folder icon to open a menu with "Rename" and "Delete folder".
 - The app picker lists only applications that are not already placed, and adds one application at a time.
