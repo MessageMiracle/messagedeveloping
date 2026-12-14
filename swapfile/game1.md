@@ -35,7 +35,7 @@ The planned technology stack is:
 - Axum
 - Tokio
 - Serde / Serde JSON
-- Https
+- HTTPS
 
 ### 2.2 Communication protocol
 
@@ -285,6 +285,13 @@ A player attacks the opponent by specifying:
 
 There is no distance restriction for attacks in the MVP.
 
+**Attack affordability:**
+
+- The server checks each player's available energy at the beginning of the Attack stage.
+- A player cannot spend more energy than they have available at that moment.
+- If the requested energy amount exceeds the available energy, the attack is invalid.
+- An invalid attack consumes one action slot but deducts no energy and deals no damage.
+
 Damage formula:
 
 `damage = floor(energy_spent / 2)`
@@ -300,7 +307,12 @@ Examples:
 
 The full amount of energy spent is deducted, including any remainder that does not produce damage.
 
-Attacks from both players during the same action stage are resolved simultaneously.
+Attacks from both players during the same action stage are resolved simultaneously:
+
+1. Check the affordability of each attack using the energy available at the beginning of the Attack stage.
+2. Deduct the energy cost of each valid attack.
+3. Apply the damage from all valid attacks.
+4. Complete the Attack stage before proceeding to the next action type.
 
 Both attacks take effect before the server checks deaths.
 
@@ -321,8 +333,8 @@ The server returns only two signals:
 
 **Distance to opponent:**
 
-- `<=200`
-- `>200`
+- `<=30`
+- `>30`
 
 The server does not reveal exact opponent energy or coordinates.
 
@@ -474,7 +486,7 @@ For the MVP, the Manager can force calculation even if neither player has submit
 
 Players do not need a separate `observe` action.
 
-Player should pull status information
+Players retrieve status information by calling get_status.
 
 ### 10.1 Initial Status Request
 
@@ -670,8 +682,9 @@ The game engine should remain independent of the HTTP transport and DA Ecosystem
 These are not reasons to delay the first specification, but should be checked before implementation is finalized.
 
 1. **Query distance threshold:** The world is 100 × 100, so the maximum possible distance between two points is approximately 141.42 units. With the current `<=200` / `>200` threshold, the distance query will always return `<=200`. This threshold may need adjustment.
-2. **Attack affordability:** Define how the server handles an attack request whose energy cost exceeds the player's available energy.
-3. **Floating-point precision:** Define a consistent numerical precision policy for coordinates and movement calculations.
+2. **Floating-point precision:** Define a consistent numerical precision policy for coordinates and movement calculations.
+
+These details can be finalized before producing the coding-ready implementation specification.
 
 These details can be finalized before producing the coding-ready implementation specification.
 
