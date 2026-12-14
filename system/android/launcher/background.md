@@ -2,122 +2,202 @@
 
 ## 1. Overview
 
-The launcher uses its own custom background instead of displaying the Android system wallpaper.
+daos launcher uses its own custom animated background instead of displaying the Android system wallpaper.
 
-The background is an animated visual experience consisting of a base background and multiple colorful flowing lines.
+The background consists of:
+- A dark base background.
+- Multiple colorful flowing lines.
+- Continuous, smooth animation.
 
-The goal is to give daos launcher a distinctive visual identity while keeping the desktop clean, elegant, lightweight, and comfortable to use.
+The background is part of the launcher desktop and provides its visual identity.
 
-This document defines the background's visual design, animation behavior, performance expectations, and interaction with the launcher.
+This document defines the required appearance, animation behavior, desktop integration, lifecycle, and performance expectations.
 
-## 2. Background Design
+## 2. Background Appearance
 
 ### 2.1 Base Background
 
-- Use a custom background instead of the Android system wallpaper.
-- The background must be independent of the device's wallpaper settings.
-- The base background should provide sufficient contrast for application icons and labels.
-- The background should look clean and visually balanced.
-- Avoid unnecessary textures, patterns, or decorative elements.
+- Use a fixed custom base color: `#0B0F17`.
+- Do not display, reveal, or depend on the Android system wallpaper.
+- The base background must cover the entire screen, including areas behind the status bar and navigation bar.
+- Keep the base color visually stable while the animated lines move above it.
 
-### 2.2 Colorful Lines
+### 2.2 Flowing Lines
 
-- Display multiple flowing lines across the background.
-- Lines should use different colors.
-- Colors may include blue, cyan, purple, pink, and other complementary colors.
-- Lines should have smooth curves rather than sharp or angular shapes.
-- Lines may use gradients, transparency, and subtle glow effects.
-- Different lines should have variations in shape, position, thickness, and movement.
-- The overall composition should feel organic and visually balanced.
-- Lines must not interfere with application icons, labels, or desktop interactions.
+The background must contain multiple colorful flowing lines.
 
-### 2.3 Visual Quality
+Initial visual targets:
 
-- Maintain a clean and elegant appearance.
-- Avoid excessive brightness, strong flashing, or aggressive visual effects.
-- Avoid overcrowding the background with too many lines.
-- The background should remain visually interesting without distracting users from the desktop.
-- The design should look consistent across different screen sizes and aspect ratios.
+- Approximately 6 primary lines.
+- Use different colors, including blue, cyan, purple, and pink.
+- Lines should have different curves, positions, thicknesses, and movement patterns.
+- Initial stroke thickness should generally be between 2 dp and 5 dp.
+- Initial opacity should generally be between 0.25 and 0.55.
+- Gradients, transparency, and subtle glow effects are allowed.
+- Lines should have smooth, organic curves rather than sharp geometric shapes.
 
-## 3. Dynamic Animation
+The lines should create a visually balanced composition across the screen.
 
-The background must be animated rather than a completely static image.
+The exact number, thickness, opacity, and colors may be visually tuned during development, provided the overall design requirements are maintained.
 
-### 3.1 Animation Behavior
+Avoid excessive brightness, overcrowding, and aggressive neon effects.
 
-- Lines move continuously and smoothly.
-- Line shapes and curves can change gradually over time.
-- Line positions and movement should create a natural flowing effect.
-- Colors may transition gradually.
-- Different lines should have independent movement patterns.
-- Animation should feel continuous and seamless.
-- Avoid obvious repetitive movements or sudden resets.
-- Avoid abrupt changes in color, position, or shape.
+## 3. Animation
 
-### 3.2 Animation Quality
+### 3.1 Continuous Movement
 
-- Movement should be smooth and fluid.
-- Avoid stuttering, flickering, and visible animation jumps.
-- Avoid excessive movement speed.
-- Animation should feel calm and natural.
-- The background should not compete with foreground content.
+- Lines must move continuously.
+- Each line should have its own movement pattern.
+- Lines should move at slightly different speeds and directions where appropriate.
+- Curves and shapes may gradually change over time.
+- Colors may transition gradually between compatible colors.
+- Movement must feel organic and natural rather than mechanically synchronized.
+- Animation should not have obvious repetitive patterns or abrupt resets.
+
+### 3.2 Animation Speed
+
+- Movement should be slow, smooth, and relaxing.
+- An approximate 20–40 second traversal is a starting point for tuning, not a strict timing requirement.
+- Different lines may have different movement speeds.
+- Avoid sudden acceleration, deceleration, or direction changes.
+
+### 3.3 Animation Quality
+
+- Animation must remain smooth and fluid.
+- Avoid flickering, stuttering, and visible jumps.
+- Animation should transition seamlessly between different visual states.
+- Returning to the desktop must not visibly restart the animation from its initial position.
+- Animation must not interfere with normal launcher interactions.
 
 ## 4. Desktop Integration
 
-- The custom background is displayed behind the desktop content.
-- Application icons and labels must remain clearly visible.
-- The background must not interfere with icon tapping, long-press, dragging, or folder interactions.
-- Desktop layout changes must not affect background animation.
-- Opening and closing folders must not unnecessarily restart the background animation.
-- The background should cover the entire desktop area.
-- Support different device resolutions, screen sizes, and aspect ratios.
+### 4.1 Background Layer
 
-The background applies to the desktop only.
+- The background must sit behind all desktop content.
+- It must cover the entire desktop, including system bar areas.
+- It must remain independent of application icons, folders, and desktop layout.
+- It must not receive or intercept touch events.
+- It must not interfere with tapping, long-pressing, dragging, or dropping desktop items.
 
-Folder panels, application pickers, and menus retain their own solid backgrounds, as defined in the main requirements document.
+### 4.2 System Bars
 
-## 5. Performance and Resource Management
+- Extend the background behind the status bar and navigation bar.
+- Use light system-bar icons and appropriate contrast for the dark background.
+- Avoid visible gaps, different background colors, or unwanted borders between the desktop and system bar areas.
 
-- Background animation must be lightweight and resource-efficient.
-- Avoid unnecessary CPU and GPU usage.
+### 4.3 Application Icons and Labels
+
+- Application icons must remain clearly visible.
+- Application labels must remain readable regardless of background animation.
+- Use white application labels with subtle text shadows.
+- Adjust line brightness, opacity, and positioning where necessary to preserve readability.
+- Do not introduce permanent opaque panels or scrims behind application labels.
+- Do not create artificial empty areas in the background specifically for application icons or labels.
+
+### 4.4 Other Launcher Interfaces
+
+The custom animated background applies to the desktop only.
+
+The following interfaces retain their own solid backgrounds:
+- Folder panels.
+- Application picker.
+- Menus and dialogs.
+
+Opening a folder or menu must not unnecessarily restart or interrupt the background animation.
+
+## 5. Animation Lifecycle
+
+Animation behavior depends on whether the desktop is visible.
+
+| Launcher state | Background behavior |
+|---|---|
+| Normal desktop | Animate continuously |
+| Folder opened | Continue animating |
+| Long-press menu opened | Continue animating |
+| Desktop interaction or dragging | Continue animating |
+| Full-screen application picker | Pause |
+| Another application in foreground | Pause |
+| Screen turned off | Pause |
+| Returning to desktop | Resume smoothly |
+
+Additional requirements:
+
+- Pause animation when the desktop is no longer visible.
+- Resume animation when the desktop becomes visible again.
+- Do not restart the animation from its initial state when resuming.
+- Activity recreation and configuration changes must not cause visible animation resets or glitches.
+- Release unnecessary rendering resources when the background is no longer active.
+- Do not continue unnecessary rendering while the device screen is off.
+
+## 6. Performance
+
+The background must be lightweight and suitable for continuous use as an Android launcher.
+
+Requirements:
+
+- Minimize CPU and GPU usage.
 - Minimize battery consumption.
-- Animation must not negatively affect desktop responsiveness.
-- Avoid unnecessary memory allocations during continuous animation.
+- Avoid unnecessary memory allocations during animation.
 - Adapt rendering to the device's display refresh rate where appropriate.
-- Stop or pause animation when the desktop is not visible.
-- Resume animation smoothly when the desktop becomes visible again.
-- Avoid unnecessary background rendering when the device screen is off.
-- The background must work completely offline.
+- Avoid blocking the main thread.
+- Maintain smooth desktop interactions while animation is running.
+- Avoid unnecessary rendering when the background is not visible.
+- Work completely offline without external network requests.
 
-## 6. Lifecycle Behavior
+Visual quality and smoothness should be balanced against resource consumption.
 
-- Background animation should remain continuous while the desktop is visible.
-- Opening a folder or another launcher interface should not cause unnecessary animation restarts.
-- Returning to the desktop should restore the background smoothly.
-- Handle activity recreation and device configuration changes without visual glitches.
-- Release unnecessary rendering resources when the background is no longer needed.
+## 7. Implementation Independence
 
-## 7. Initial Development Scope
+The background must be implemented as an independent visual component of the launcher.
 
-The initial version focuses on delivering one polished custom animated background.
+- Keep background rendering separate from desktop layout and interaction logic.
+- Background animation must not depend on application icon positions or folder contents.
+- Desktop layout changes must not require changes to the background implementation.
+- Background improvements or replacement animation styles should not require redesigning desktop interactions.
+- Avoid introducing unnecessary dependencies or database changes.
 
-The following are not required in the initial version:
+The implementation technology and rendering approach are developer decisions, provided all requirements in this document are satisfied.
+
+## 8. Initial Development Scope
+
+The initial release includes exactly one custom animated background.
+
+The following features are outside the initial scope:
 
 - Multiple selectable background themes.
+- User-defined background colors.
 - User-defined line colors.
-- User-defined animation speed.
+- User-adjustable animation speed.
 - Background image importing.
+- Background customization interface.
 - External wallpaper services.
 - Cloud-based background downloads.
-- Background customization interfaces.
+- Integration with Android live wallpaper services.
 
 These features may be considered separately in future development.
 
-## 8. Development Principles
+## 9. Acceptance Criteria
+
+The background implementation is considered complete when:
+
+1. The launcher displays its own custom background instead of the Android system wallpaper.
+2. The base background uses `#0B0F17`.
+3. Multiple colorful flowing lines are visible.
+4. Lines move continuously with smooth, organic animation.
+5. Colors and shapes transition without abrupt changes.
+6. The background covers the entire screen, including system bar areas.
+7. Application icons and labels remain clearly visible.
+8. All desktop interactions work normally.
+9. Animation continues behind folder panels and menus.
+10. Animation pauses when the desktop is no longer visible or the screen is off.
+11. Returning to the desktop does not cause a visible animation restart.
+12. The background operates smoothly without excessive resource consumption.
+13. The background works offline.
+
+## 10. Development Principles
 
 - Prioritize visual quality, smooth animation, and performance.
-- Keep the background implementation independent from desktop layout and folder logic.
-- Keep the design maintainable and extensible.
-- Avoid unnecessary complexity.
-- Do not introduce additional background features outside the agreed scope.
-
+- Keep the implementation simple and maintainable.
+- Keep background rendering independent from desktop functionality.
+- Do not introduce features outside the agreed initial scope.
+- All visual tuning must preserve the requirements defined in this document.
