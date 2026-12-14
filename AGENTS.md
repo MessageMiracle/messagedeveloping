@@ -1,5 +1,3 @@
-# mail1
-
 # Agent Rules
 
 ## 1. Root Requirements
