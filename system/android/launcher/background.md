@@ -9,27 +9,18 @@ The launcher supports multiple selectable background styles. Each Markdown file 
 This document defines the shared background system: style discovery, selection, persistence, desktop integration, lifecycle, performance, scope, and acceptance criteria. It does not define how an individual style looks or animates. Those details belong in the style files in `background/`.
 
 If a style file conflicts with this document, this document takes precedence.
-
 ## 2. Background Styles
 
 ### 2.1 Style Directory
 
 - Every Markdown file in `background/` is one selectable background style.
+- The directory is the authoritative list of available styles.
 - Keep `background/` exclusively for complete style specifications.
 - Do not put READMEs, templates, images, drafts, or other files in `background/`.
 - Each style file is the source of truth for that style's appearance and animation.
 - This document is the source of truth for shared behavior.
 
-### 2.2 Current Styles
-
-| Style | File | Style ID | Default |
-|---|---|---|---|
-| Flowing Lines | `background/flowing-lines.md` | `flowing_lines` | Yes |
-| Living Night Sky | `background/nightstar.md` | `nightstar` | No |
-
-The directory is authoritative. The table is for discoverability and should be kept in sync when a style is added or removed.
-
-### 2.3 Style File Requirements
+### 2.2 Style File Requirements
 
 Each style file must declare:
 
@@ -51,7 +42,7 @@ Each style file must not contradict the shared selection, integration, lifecycle
 
 Do not rename a released style ID. Stored launcher settings depend on it.
 
-### 2.4 Adding a Style
+### 2.3 Adding a Style
 
 Adding a style is a requirements change:
 
@@ -60,7 +51,6 @@ Adding a style is a requirements change:
 3. Add the style to the launcher's code registry.
 4. Ensure the style ID is unique and stable.
 5. Keep exactly one default style.
-6. Update the current-styles table for discoverability.
 
 The launcher does not parse Markdown at runtime. The style files define requirements; the code registry implements them.
 
