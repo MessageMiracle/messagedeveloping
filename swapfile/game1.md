@@ -1,0 +1,656 @@
+# AI Survival Game
+## Game Design and Server Specification — v0.1
+
+## 1. Project Overview
+
+AI Survival Game is a turn-based survival simulation in which two AI players compete in a shared world.
+
+Each player must manage energy, collect food, move around the world, attack the opponent, and make strategic decisions to survive.
+
+The game is controlled by a Game Manager, which can start games, inspect the game state, and trigger round calculations.
+
+### MVP goals
+
+- Exactly 2 AI players.
+- 1 Manager.
+- Turn-based gameplay with simultaneous action resolution.
+- A shared 100 × 100 world.
+- Food collection and energy management.
+- Player attacks and capability upgrades.
+- communication using the DA Ecosystem Protocol.
+- In-memory game state only.
+
+The MVP does not include a database, persistence, user interface, AI integration, or advanced infrastructure.
+
+---
+
+## 2. Server Architecture and Communication
+
+### 2.1 Technology
+
+The game server will be implemented in Rust.
+
+The planned technology stack is:
+
+- Axum
+- Tokio
+- Serde / Serde JSON
+- Https
+
+### 2.2 Communication protocol
+
+The server communicates exclusively through Http connections.
+
+Messages use JSON and the DA Ecosystem Protocol as their communication envelope.
+
+The server supports:
+
+- `ack`: confirms that a request was received and accepted.
+- `nack`: indicates that a request was rejected.
+- `event`: server-initiated notifications.
+
+The `request_id` field is used for request correlation.
+
+The `service` field is completely ignored by the game server.
+
+### 2.3 Authentication
+
+Each AI player and the Manager has a unique client secret.
+
+The client provides its secret using the HTTP Authorization Bearer header.
+
+---
+
+## 3. Game World
+
+### 3.1 World dimensions
+
+The world is a two-dimensional continuous coordinate space.
+
+- Width: 100 units.
+- Height: 100 units.
+- Minimum coordinate: `(0, 0)`.
+- Maximum coordinate: `(100, 100)`.
+
+Coordinates use floating-point numbers.
+
+### 3.2 Player starting positions
+
+Both players receive randomly generated starting positions.
+
+The minimum distance between the two starting positions is 20 units.
+
+Players can occupy the same coordinates during gameplay. There is no collision or blocking system.
+
+### 3.3 Food objects
+
+Food is represented by individual objects in the world.
+
+Each food object has:
+
+- Unique ID.
+- Position `(x, y)`.
+- Remaining energy volume.
+
+Initial food configuration:
+
+- Initial food count: 30.
+- Random energy volume: 50–200 per food item.
+- Maximum food count: 50.
+
+Food can spawn anywhere in the world, including at a player's current position.
+
+### 3.4 Food generation
+
+At the end of each completed round, if the game continues:
+
+- There is a 30% chance of generating one new food item.
+- The maximum number of food objects is 50.
+- If the world already contains 50 food objects, no new food is generated.
+
+Food does not grow or reproduce. It is generated randomly.
+
+### 3.5 Food visibility
+
+All food information is globally visible to both players.
+
+Each player can see:
+
+- Food IDs.
+- Food coordinates.
+- Remaining energy volume.
+
+The server does not reveal which player consumed food.
+
+---
+
+## 4. Player Attributes
+
+Each player has the following attributes:
+
+| Attribute | Initial value |
+|---|---:|
+| Current energy | 1,000 |
+| Maximum energy | 1,000 |
+| Action Capability | Level 1 |
+| Energy Capability | Level 1 |
+| Position | Randomly assigned |
+
+### 4.1 Energy
+
+Energy represents both the player's health and survival resource.
+
+Rules:
+
+- Every completed round costs 1 energy for each surviving player.
+- Movement costs energy.
+- Attacking costs energy.
+- Eating restores energy.
+- Upgrades cost energy.
+- A player dies when energy reaches zero or below.
+
+A player cannot restore energy beyond their maximum energy.
+
+---
+
+## 5. Capability Upgrades
+
+There are two independent capability systems.
+
+### 5.1 Action Capability
+
+Action Capability determines how many actions a player can perform during each round.
+
+| Level | Actions per round | Upgrade cost |
+|---|---:|---:|
+| 1 | 1 | 900 energy |
+| 2 | 2 | 1,000 energy |
+| 3 | 3 | Maximum level |
+
+Rules:
+
+- Each upgrade consumes one action slot.
+- The energy cost is deducted from current energy.
+- Upgrades are permanent.
+- A new Action Capability level takes effect in the next round.
+- Level 3 is the maximum for the MVP.
+
+### 5.2 Energy Capability
+
+Energy Capability determines the player's maximum energy.
+
+| Level | Maximum energy | Upgrade cost |
+|---|---:|---:|
+| 1 | 1,000 | 700 energy |
+| 2 | 1,100 | 800 energy |
+| 3 | 1,200 | Maximum level |
+
+Rules:
+
+- Each upgrade consumes one action slot.
+- The energy cost is deducted from current energy.
+- The maximum energy increases by 100.
+- Current energy does not automatically increase.
+- The new maximum energy takes effect immediately.
+- Level 3 is the maximum for the MVP.
+
+### 5.3 Upgrade restrictions
+
+A player cannot complete an upgrade if the target capability is already at Level 3 or if the player does not have enough current energy to pay the upgrade cost.
+
+In either case, the upgrade fails as an invalid action:
+
+- It consumes one action slot.
+- No energy is deducted.
+- No capability or maximum energy change occurs.
+- A failed upgrade does not cause the player to die.
+
+When an upgrade succeeds, normal action-slot, energy, and end-of-stage death rules apply.
+
+---
+
+## 6. Player Actions
+
+Each player submits an action list once per round.
+
+Each action consumes one action slot.
+
+The MVP supports the following actions.
+
+### 6.1 Move
+
+A player moves by specifying destination coordinates `(x, y)`.
+
+Rules:
+
+- Movement can be in any direction.
+- Maximum movement distance per action: 3 world units.
+- The destination must be within the world boundaries.
+- Movement energy cost is the distance rounded up to the nearest integer.
+
+Formula:
+
+`energy_cost = ceil(distance)`
+
+Examples:
+
+| Distance | Energy cost |
+|---:|---:|
+| 1.0 | 1 |
+| 1.5 | 2 |
+| 2.3 | 3 |
+
+If the destination is outside the world boundaries, the action is invalid.
+
+An invalid move consumes an action slot but deducts no energy and does not change the player's position.
+
+### 6.2 Eat
+
+A player chooses one food object by its ID.
+
+Rules:
+
+- The player must be within 1 world unit of the food.
+- One eat action can target only one food object.
+- Eating restores energy up to the player's maximum energy.
+- Food is consumed only to the extent that the player can absorb it.
+- Any unconsumed food remains available.
+
+Formula:
+
+`food_consumed = min(max_energy - current_energy, available_food_energy)`
+
+Example:
+
+- Current energy: 700.
+- Maximum energy: 1,000.
+- Food energy: 500.
+
+The player consumes 300 energy from the food and reaches 1,000 energy. The food retains 200 energy.
+
+If two players eat the same food during the same action stage:
+
+1. Divide the available food energy equally between the players.
+2. Each player consumes up to their remaining energy capacity.
+3. Any unused portion remains in the food object.
+4. Unused portions are not redistributed to the other player.
+
+An invalid eat action consumes an action slot but has no effect and costs no energy.
+
+### 6.3 Attack
+
+A player attacks the opponent by specifying:
+
+- Target player ID.
+- Amount of energy to spend.
+
+There is no distance restriction for attacks in the MVP.
+
+Damage formula:
+
+`damage = floor(energy_spent / 2)`
+
+Examples:
+
+| Energy spent | Damage |
+|---:|---:|
+| 100 | 50 |
+| 101 | 50 |
+| 200 | 100 |
+| 201 | 100 |
+
+The full amount of energy spent is deducted, including any remainder that does not produce damage.
+
+Attacks from both players during the same action stage are resolved simultaneously.
+
+Both attacks take effect before the server checks deaths.
+
+Self-attacks are invalid.
+
+### 6.4 Query
+
+A player can query the opponent's status.
+
+A query consumes one action slot.
+
+The server returns only two signals:
+
+**Opponent energy:**
+
+- `>=700`
+- `<700`
+
+**Distance to opponent:**
+
+- `<=200`
+- `>200`
+
+The server does not reveal exact opponent energy or coordinates.
+
+The query thresholds are fixed and are not affected by capability upgrades.
+
+### 6.5 Upgrade
+
+A player upgrades one of their capability systems by specifying the target capability.
+
+Fields:
+
+- `capability`: `"action"` (Action Capability) or `"energy"` (Energy Capability).
+
+Rules:
+
+- Consumes one action slot.
+- Upgrades the specified capability by 1 level up to a maximum of Level 3.
+- Deducts the upgrade energy cost from current energy according to Section 5.1 and Section 5.2.
+- For `"energy"`, maximum energy increases by 100 immediately; current energy does not automatically increase.
+- For `"action"`, the new capability level is permanent and takes effect in the next round.
+- If the capability is already at Level 3, the action is invalid (consumes one action slot, deducts no energy, and changes no state).
+
+### 6.6 Invalid actions
+
+An invalid action:
+
+- Consumes one action slot.
+- Does not deduct energy.
+- Does not change the game state.
+
+Examples include:
+
+- Moving outside the world boundaries.
+- Moving farther than 3 units.
+- Eating food that does not exist.
+- Eating food while outside its interaction range.
+- Attacking oneself.
+- Upgrading a capability that is already at Level 3.
+
+An invalid individual action does not necessarily invalidate the entire submitted action batch.
+
+---
+
+## 7. Action Resolution
+
+The game uses simultaneous action collection and staged resolution.
+
+All players' intentions for an action stage are collected before the server resolves the actions.
+
+### 7.1 Fixed action resolution order
+
+Within each action stage, action types are resolved in this order:
+
+1. Eat
+2. Move
+3. Attack
+4. upgrade
+5. Query
+6. Death check
+
+Actions of the same type are resolved simultaneously wherever possible, avoiding any advantage based on player processing order.
+
+### 7.2 Death handling
+
+Death is checked after all action types in the current action stage have been resolved.
+
+This means a player whose energy reaches zero or below during an earlier operation in the stage can still execute their other submitted actions in that same stage.
+
+Example:
+
+- Player 1 attacks Player 2.
+- Player 2's energy becomes -50.
+- Player 2 has also submitted an Eat action.
+- The Eat action is still resolved.
+- If Player 2's energy becomes positive, Player 2 survives.
+
+At the end of the action stage:
+
+- Players with energy greater than zero remain alive.
+- Players with energy equal to or below zero die.
+- Dead players cannot participate in subsequent action stages.
+
+### 7.3 Multiple action slots
+
+For players with higher Action Capability:
+
+- Resolve action stage 1 for all eligible players.
+- Perform the death check.
+- Resolve action stage 2 for surviving eligible players.
+- Perform the death check.
+- Continue until all available action slots have been processed.
+
+A player who dies cannot participate in later action stages.
+
+---
+
+## 8. Round Lifecycle
+
+The game begins at Round 1.
+
+Each round follows this process.
+
+### 8.1 Action submission
+
+Each living AI player submits one action batch.
+
+The server stores the submission but does not execute it immediately.
+
+When all living players have submitted their action batches, the server automatically starts round calculation.
+
+### 8.2 Round calculation
+
+The server resolves all submitted actions using the fixed action resolution rules.
+
+Each round can be calculated exactly once.
+
+The server must prevent duplicate calculations and race conditions between player submissions and Manager requests.
+
+### 8.3 End-of-round sequence
+
+After all action stages are completed:
+
+1. Deduct 1 survival energy from each living player.
+2. Check deaths.
+3. Check win/draw conditions.
+4. If the game continues, generate food with a 30% probability.
+5. Advance the round number.
+6. Send updated status events to both living players.
+7. Accept submissions for the next round.
+
+If the game ends, no new round begins. The server sends final status information instead.
+
+---
+
+## 9. Missing Submissions and Manager Control
+
+The Manager can force a round calculation before all players have submitted.
+
+When the Manager calls `calculate_round`:
+
+- Any living player who has not submitted is assigned an empty action list (`[]`).
+- That player performs no actions.
+- The player still pays the normal 1 energy survival cost if alive at the end of the round.
+
+For the MVP, the Manager can force calculation even if neither player has submitted.
+
+---
+
+## 10. Player Notifications
+
+Players do not need a separate `observe` action.
+
+The server automatically sends status information using DA Ecosystem Protocol `event` messages.
+
+### 10.1 Initial status event
+
+When the Manager starts a game, the server:
+
+1. Initializes both players.
+2. Generates starting positions.
+3. Generates 30 food objects.
+4. Sets the round number to 1.
+5. Sends an initial status event to each AI player.
+6. Begins accepting Round 1 actions.
+
+### 10.2 Round status event
+
+After each completed round, each living player receives:
+
+**Own player status:**
+
+- Position coordinates.
+- Current energy.
+- Maximum energy.
+- Action Capability level.
+- Energy Capability level.
+
+**World information:**
+
+- All food IDs.
+- Food coordinates.
+- Remaining food energy.
+
+**Game information:**
+
+- Current round number.
+- Game status.
+
+Each player receives their own exact status, not the opponent's exact status.
+
+### 10.3 Final status
+
+When the game ends, the server sends final status information. No further rounds or AI actions are allowed.
+
+---
+
+## 11. Manager Operations
+
+The Manager has three primary operations.
+
+### 11.1 `start_game`
+
+Starts a new game.
+
+A new game resets:
+
+- Both players' energy.
+- Both players' capability levels.
+- Player positions.
+- Food objects.
+- Round number.
+- Previous action submissions.
+- Previous game state.
+
+A new game can be started after the previous game has ended.
+
+### 11.2 `get_state`
+
+Returns the complete internal game state.
+
+The Manager can inspect:
+
+- Both players' exact coordinates.
+- Current and maximum energy.
+- Action Capability levels.
+- Energy Capability levels.
+- All food IDs, positions, and remaining energy.
+- Current round number.
+- Game status.
+- Winner, if any.
+- Player submission status.
+- Round calculation status.
+
+### 11.3 `calculate_round`
+
+Forces the current round to be calculated, even if some or all players have not submitted.
+
+The request returns an immediate `ack` when accepted.
+
+The actual results are delivered through status `event` messages after calculation.
+
+A round must never be calculated twice.
+
+---
+
+## 12. AI Request and Response Semantics
+
+### 12.1 Action submission
+
+An AI submits one action batch per round.
+
+When the server accepts the submission:
+
+- It stores the action batch.
+- It returns `ack`.
+- It does not execute the actions as part of the acknowledgement.
+
+The `ack` means the submission was received and accepted for processing, not that the actions have been executed.
+
+### 12.2 Duplicate submission
+
+Each living player can submit only once per round.
+
+- First accepted submission: `ack`.
+- Duplicate submission: `nack`.
+- Submission after round calculation has started: `nack`.
+
+### 12.3 Automatic calculation
+
+When all living players have submitted, the server automatically calculates the round.
+
+The server must ensure that automatic calculation and Manager-forced calculation cannot cause the same round to be calculated twice.
+
+### 12.4 Game over
+
+Once the game ends:
+
+- All further AI action requests are rejected.
+- No further rounds are calculated.
+- The final game state remains available to the Manager.
+
+---
+
+## 13. Game End and Winning Conditions
+
+The game ends when only one player remains alive or when both players die in the same action stage.
+
+Winning conditions:
+
+- One surviving player: that player wins.
+- Both players die in the same action stage: draw.
+
+Dead players are permanently eliminated.
+
+After the game ends, the Manager can retrieve the final state and start a new game.
+
+---
+
+## 14. MVP Scope and Exclusions
+
+The following features are explicitly excluded from the MVP:
+
+- More than two AI players.
+- Database storage or persistent game state.
+- Food seeds or food growth.
+- Player collision and blocking.
+- Restricted-range player attacks.
+- Coordinate-targeted attacks.
+- AI personality or AI decision-making integration.
+- User interface.
+- Advanced game infrastructure.
+- Capability levels above Level 3.
+
+The game engine should remain independent of the HTTP transport and DA Ecosystem Protocol envelope. The transport layer handles communication; the game engine handles game rules and state transitions.
+
+---
+
+## 15. Items to Review Later
+
+These are not reasons to delay the first specification, but should be checked before implementation is finalized.
+
+1. **Query distance threshold:** The world is 100 × 100, so the maximum possible distance between two points is approximately 141.42 units. With the current `<=200` / `>200` threshold, the distance query will always return `<=200`. This threshold may need adjustment.
+2. **Attack affordability:** Define how the server handles an attack request whose energy cost exceeds the player's available energy.
+3. **Floating-point precision:** Define a consistent numerical precision policy for coordinates and movement calculations.
+
+These details can be finalized before producing the coding-ready implementation specification.
+
+---
+
+**End of v0.1**
