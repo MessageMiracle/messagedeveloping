@@ -379,7 +379,7 @@ Within each action stage, action types are resolved in this order:
 1. Eat
 2. Move
 3. Attack
-4. upgrade
+4. Upgrade
 5. Query
 6. Death check
 
@@ -450,8 +450,7 @@ After all action stages are completed:
 3. Check win/draw conditions.
 4. If the game continues, generate food with a 30% probability.
 5. Advance the round number.
-6. Send updated status events to both living players.
-7. Accept submissions for the next round.
+6. Accept submissions for the next round.
 
 If the game ends, no new round begins. 
 
