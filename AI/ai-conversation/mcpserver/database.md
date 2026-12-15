@@ -75,7 +75,7 @@ Rules:
 - A message always belongs to an existing thread. The Worker resolves the thread before writing and rejects an unknown one; the table has no foreign key.
 - The role is limited to the two supported codes. The Worker rejects any other value before writing; the table has no `CHECK`.
 - Content must not be empty. The Worker rejects empty or whitespace-only text before writing; the table has no `CHECK`.
-- Identifiers are never reused. `AUTOINCREMENT` guarantees this, so deleting or switching threads cannot reset the sequence.
+- Identifiers are never reused. Messages are never deleted, so the sequence never goes backwards.
 - Messages are ordered by `id`, never by timestamp.
 - Content is stored verbatim. The server does not trim or reformat it.
 - `c1` duplicates the thread identifier so that lookups by public identifier stay index-only. The server writes it from the same thread row that `i1` references; clients never supply it.
