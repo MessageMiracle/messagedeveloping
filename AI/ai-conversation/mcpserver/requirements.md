@@ -174,12 +174,12 @@ The initial MCP tool set remains the three tools in Section 5 unless a change is
 
 - Use appropriate HTTP methods: GET for reads and POST for creation or state changes.
 - Use JSON for structured API requests and responses.
-- Message submission endpoints may accept a documented raw-text body or a JSON body, but the format must be consistent and explicitly documented. The Dashboard API should favor a structured format with a named `text` field.
+- Message submission accepts a JSON body with a named `text` field.
 - Return appropriate status codes, including 400 for invalid input, 401 for missing/invalid credentials, 404 for unknown resources, and 500 for unexpected server errors.
 - Use a consistent JSON error shape.
 - Do not reveal stack traces, SQL details, secrets, or internal environment values to clients.
 
-The exact REST paths and JSON schemas will be finalized as part of the implementation API contract.
+The REST paths and JSON schemas are defined in `api.md`; the conventions above constrain them.
 
 ## 11. Out of scope
 
