@@ -163,7 +163,7 @@ No migration files are used. The schema is created and changed through the Rack 
 
 - Messages in a thread must be returned in a stable chronological order.
 - The server must not assume that the newest message is the only unprocessed message.
-- Provide cursor-based retrieval for incremental processing when needed, so an AI client can retrieve all messages after a known message ID without skipping intervening messages.
+- The server must provide cursor-based retrieval so an AI client can fetch all messages after a known message ID without skipping intervening messages.
 - Support linking an AI reply to the human message it answers (for example, a `reply_to` message ID) if needed to make reply tracking reliable.
 - Retried requests should not create duplicate messages when the same operation is submitted more than once; use an idempotency mechanism where appropriate.
 - Database writes should be atomic.
