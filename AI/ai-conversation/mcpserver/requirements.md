@@ -116,7 +116,7 @@ Paths, request and response bodies, pagination parameters, and error shapes are 
 - Switching threads validates the target before changing the active selection.
 - AI MCP tools always operate on the active thread; the AI client does not supply or need a thread key.
 - The active-thread state is stored in D1, not in browser local storage or in an MCP client session.
-- If no thread is active, AI message operations return a clear error or empty state as appropriate; they must not write a message into an unintended thread.
+- If no thread is active, AI reads return an empty result and AI writes fail with an error. No write may land in an unintended thread.
 - Active-thread changes must be handled consistently so a request cannot accidentally be written to an unrelated thread.
 
 ## 8. Data model
