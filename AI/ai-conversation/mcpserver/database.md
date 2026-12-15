@@ -54,7 +54,9 @@ Rules:
 - The public identifier is generated with a cryptographically secure random generator. It is unique; the database enforces this with a `UNIQUE` constraint on `c1`.
 - The topic is optional and may be empty. Maximum length is 255 characters.
 - At most one thread is active. A partial unique index on `i3` restricted to rows where `i3 = 1` enforces this in the database, so a second active thread is rejected even if application code is wrong.
-- Creating a thread makes it active. Switching the active thread is a single `UPDATE` statement, so no request can observe a state with no active thread.
+- Creating a thread makes it active. Creating and switching both use one atomic batch: clear the current active flag, then set the new one. A single `UPDATE ... SET i3 = (c1 = ?)` cannot be used, because with the partial unique index it fails whenever the target row has a lower `id` than the current active row — two rows briefly hold `1`.
+- Because the batch is a transaction, no request observes a state with no active thread.
+- Switching validates the target key before the batch. An unknown key is rejected and the current active thread is left unchanged.
 - `v2` is set whenever a message is added to the thread. The thread list is ordered by `v2`, so it does not need to aggregate `mcp_messages`.
 
 ## 5. `mcp_messages`
