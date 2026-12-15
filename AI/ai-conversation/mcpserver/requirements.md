@@ -31,7 +31,7 @@ The server does not call an AI model. It only receives, stores, and returns mess
 - Runtime: Cloudflare Workers.
 - Database: Cloudflare D1 (SQLite).
 - MCP transport: stateless Streamable HTTP.
-- The server exposes one MCP endpoint for AI clients and one DA protocol endpoint (POST /api) for the Dashboard.
+- The server exposes one MCP endpoint for AI clients and one DA protocol endpoint (`POST /api`) for the Dashboard.
 - Both interfaces use the same Worker code, database, and conversation records.
 - Secrets and credentials are configured as Worker secrets/environment bindings, never committed to source control.
 - All external communication uses HTTPS.
