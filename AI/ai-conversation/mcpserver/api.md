@@ -3,7 +3,7 @@
 **Project:** AI Conversation
 **Component:** MCP Server
 **Path:** `ai-conversation/mcpserver/api.md`
-**Status:** AI API agreed. Human API proposed, pending owner approval.
+**Status:** AI API agreed. Human API agreed as DA protocol actions. No implementation yet.
 **Related:** `requirements.md` (§5, §6, §7, §10), `database.md`
 
 ## 1. Authority
