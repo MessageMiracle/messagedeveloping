@@ -91,6 +91,9 @@ Reads the newest message in the active thread.
   ```json
   {"message": {"id": 42, "role": "human", "content": "...", "created_at": "..."}}
   ```
+- If the active thread has no messages, return `{"message": null}`.
+- Never place `content` at the top level of the result. The MCP envelope already has a `content` array, and a top-level `content` in the tool result is overwritten by clients, so the model receives nothing.
+
 
 ### 5.2 `get_message_history`
 
