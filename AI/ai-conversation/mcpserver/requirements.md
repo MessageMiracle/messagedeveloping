@@ -93,7 +93,7 @@ The Human API is used by the Dashboard backend. It is not called directly from b
 The Human API provides these capabilities:
 
 - **Threads:** create a thread with an optional topic; list, search, and paginate threads; read one thread; read the active thread; switch the active thread after validating that it exists.
-- **Human messages:** post a message to the active thread. The server assigns the role `human`; the caller cannot select a role.
+- **Human messages:** post a message to the active thread. The server assigns the role `human`, rejects empty content, and returns the stored message. The caller cannot select a role.
 - **Conversation reading:** read a thread's messages in chronological order, paginated so long conversations load incrementally, including message ID, role, content, and creation time.
 
 Creating a thread makes it the active thread.
