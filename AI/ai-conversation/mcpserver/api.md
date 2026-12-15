@@ -362,7 +362,7 @@ Error payloads use the same shape as `rack.md`:
 | Post as `human` | no | yes |
 | Create a thread | no | yes |
 | Switch the active thread | no | yes |
-| List, search, read threads | no | yes |
+| List and read threads | no | yes |
 
 ## 6. Open items
 
