@@ -84,15 +84,17 @@ The server assigns message roles. The AI API can write only as `ai` and can neve
 
 Tool arguments, result shapes, JSON schemas, error classification, and transport details are defined in `api.md`, which is part of these requirements. Adding or removing a tool, or changing any statement above, requires changing this document.
 
-## 6. Human API — REST interface
+## 6. Human API — DA protocol interface
 
 The Human API is used by the Dashboard backend. It is not called directly from browser JavaScript.
+
+It follows the DA ecosystem protocol defined in `shared/da-system-protocol.md`: a single `POST /api` endpoint carrying a request envelope, with `ack` and `nack` responses.
 
 **Authentication:** Human API token only.
 
 The Human API provides these capabilities:
 
-- **Threads:** create a thread with an optional topic; list, search, and paginate threads; read one thread; read the active thread; switch the active thread after validating that it exists.
+- **Threads:** create a thread with an optional topic; list and paginate threads; read one thread; read the active thread; switch the active thread after validating that it exists.
 - **Human messages:** post a message to the active thread. The server assigns the role `human`, rejects empty content, and returns the stored message. The caller cannot select a role.
 - **Conversation reading:** read a thread's messages in chronological order, paginated so long conversations load incrementally, including message ID, role, content, and creation time.
 
@@ -106,7 +108,7 @@ The AI API can read the active conversation and post AI messages. It cannot crea
 
 The server must enforce these boundaries even if a client manually calls an endpoint or submits a forged role value.
 
-Paths, request and response bodies, pagination parameters, and error shapes are defined in `api.md`, which is part of these requirements. The Human API section of that document is still proposed and needs the owner's approval before the Dashboard is built against it.
+Action names, payloads, results, and error codes are defined in `api.md`, which is part of these requirements.
 
 ## 7. Active thread behavior
 
