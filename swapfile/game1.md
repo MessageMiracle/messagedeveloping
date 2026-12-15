@@ -235,14 +235,43 @@ A player moves by specifying a destination coordinate:
 - Maximum movement distance per action: 3 units.
 - The destination must be within the world boundaries (0 to 100 for both X and Y).
 - Coordinates support up to 3 decimal places, as defined in Section 3.1.
-- Movement distance is calculated from the player's current position to the requested destination using the Euclidean distance formula:
+- The server represents coordinates internally as integers scaled by 1,000.
 
-  `distance = sqrt((x2 - x1)^2 + (y2 - y1)^2)`
+**Movement distance calculation:**
 
-- The server must calculate distance using the integer-scaled coordinate representation defined in Section 3.1 to avoid floating-point precision errors.
-- Movement energy cost is the distance rounded up to the nearest integer:
+Let:
 
-  `energy_cost = ceil(distance)`
+- `dx = destination_x - current_x`
+- `dy = destination_y - current_y`
+
+Both values are integers scaled by 1,000.
+
+Calculate:
+
+`squared_distance = dx * dx + dy * dy`
+
+The movement is valid only if:
+
+`squared_distance <= 9,000,000`
+
+This is equivalent to a maximum movement distance of 3 units.
+
+**Movement energy cost:**
+
+The movement energy cost is the exact distance rounded up to the nearest integer.
+
+Calculate:
+
+`distance_units = ceil_sqrt(squared_distance)`
+
+`energy_cost = ceil(distance_units / 1000)`
+
+Where:
+
+- `ceil_sqrt(n)` means the smallest integer whose square is greater than or equal to `n`.
+- Both calculations must use integer arithmetic, without floating-point operations.
+
+Use 64-bit integer arithmetic for these calculations.
 
 **Movement validation:**
 
@@ -394,6 +423,8 @@ Examples include:
 - Eating food while outside its interaction range.
 - Attacking oneself.
 - Upgrading a capability that is already at Level 3.
+- Attacking with less than 2 energy.
+- Requesting more attack energy than the player has available at the beginning of the Attack stage.
 
 An invalid individual action does not necessarily invalidate the entire submitted action batch.
 
@@ -695,15 +726,6 @@ The following features are explicitly excluded from the MVP:
 - Capability levels above Level 3.
 
 The game engine should remain independent of the HTTP transport and DA Ecosystem Protocol envelope. The transport layer handles communication; the game engine handles game rules and state transitions.
-
----
-
-## 15. Items to Review Later
-
-These are not reasons to delay the first specification, but should be checked before implementation is finalized.
-
-1. **Query distance threshold:** The world is 100 × 100, so the maximum possible distance between two points is approximately 141.42 units. With the current `<=30` / `>30` threshold, the distance query will always return `<=30`. This threshold may need adjustment.
-2. **Floating-point precision:** Define a consistent numerical precision policy for coordinates and movement calculations.
 
 ---
 
