@@ -45,7 +45,16 @@ Exactly three, all operating on the active thread. No tool takes, returns, or ac
 `inputSchema`:
 
 ```json
-{ "type": "object", "properties": {}, "additionalProperties": false }
+{
+  "type": "object",
+  "properties": {
+    "limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 },
+    "before_id": { "type": "integer", "minimum": 1 },
+    "after_id": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false,
+  "not": { "required": ["before_id", "after_id"] }
+}
 ```
 
 `outputSchema`:
