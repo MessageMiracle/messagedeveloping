@@ -160,6 +160,7 @@ There are no migration files. The Rack service is the only path for creating or 
 
 ## 13. Change policy
 
-- Adding meaning to a reserved slot: update this document first, then migrate.
-- Adding a new table: update `requirements.md` if it changes an invariant, then add this document and the migration.
-- Renaming or removing a used slot: table rebuild migration plus updates to this document and the Worker.
+- Adding meaning to a reserved slot: update this document first, then apply the change through Rack.
+- Adding a new table: update `requirements.md` if it changes an invariant, then add it here and create it through Rack.
+- Renaming or removing a used slot: rebuild the table through Rack, then update this document and the Worker.
+
