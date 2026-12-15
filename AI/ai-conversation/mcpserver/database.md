@@ -106,19 +106,15 @@ Rules:
 
 ## 7. Creation
 
-The tables are created through the Rack service (`shared/rack.md`). There are no migration files in this repository.
+The tables are created through the Rack service (`shared/rack.md`). There are no migration files in this repository. These commands match `mcpserver/install_preparedatabase.sh`, so the document and the script cannot drift.
 
 ```json
 {"action":"create_table","payload":{"table_name":"mcp_threads","c1_unique":true}}
 {"action":"create_table","payload":{"table_name":"mcp_messages","c1_unique":false}}
 {"action":"create_table","payload":{"table_name":"mcp_logs","c1_unique":false}}
-{"action":"create_index","payload":{"table_name":"mcp_messages","column":"i1"}}
-{"action":"exec","payload":{"query":"CREATE UNIQUE INDEX idx_mcp_threads_i3 ON mcp_threads(i3) WHERE i3 = 1"}}
-```
+{"action":"exec","payload":{"query":"CREATE INDEX IF NOT EXISTS idx_mcp_messages_i1 ON mcp_messages(i1)"}}
+{"action":"exec","payload":{"query":"CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_threads_i3 ON mcp_threads(i3) WHERE i3 = 1"}}
 
-`create_table` produces the standard layout, `v1` set on insert by the service, a unique index on `c1` when requested, and an index on `v2`. It does not produce `CHECK` constraints, foreign keys, `NOT NULL`, or `AUTOINCREMENT`.
-
-`create_index` takes one column. `(i1, id)` is unnecessary: SQLite appends the rowid to every index and `id` is the rowid, so `(i1)` already serves `WHERE i1 = ? ORDER BY id`.
 
 ## 8. Enforcement
 
