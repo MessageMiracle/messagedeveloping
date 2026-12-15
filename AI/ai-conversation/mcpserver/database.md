@@ -123,7 +123,6 @@ Indexes use `exec` rather than `create_index`: `create_index` has no idempotent 
 
 `(i1, id)` is unnecessary: SQLite appends the rowid to every index and `id` is the rowid, so `(i1)` already serves `WHERE i1 = ? ORDER BY id`.
 
-
 ## 8. Enforcement
 
 | Rule | Enforced by | How |
