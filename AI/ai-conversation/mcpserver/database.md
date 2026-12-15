@@ -72,9 +72,9 @@ Rules:
 
 Rules:
 
-- A message always belongs to an existing thread. A foreign key from `i1` to `mcp_threads.id` enforces this.
-- The role is constrained by a `CHECK` to the two supported codes. No other value can be stored.
-- Content must not be empty. Empty or whitespace-only content is rejected by the application and by a `CHECK` constraint.
+- A message always belongs to an existing thread. The Worker resolves the thread before writing and rejects an unknown one; the table has no foreign key.
+- The role is limited to the two supported codes. The Worker rejects any other value before writing; the table has no `CHECK`.
+- Content must not be empty. The Worker rejects empty or whitespace-only text before writing; the table has no `CHECK`.
 - Identifiers are never reused. `AUTOINCREMENT` guarantees this, so deleting or switching threads cannot reset the sequence.
 - Messages are ordered by `id`, never by timestamp.
 - Content is stored verbatim. The server does not trim or reformat it.
