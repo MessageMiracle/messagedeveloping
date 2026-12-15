@@ -172,8 +172,6 @@ No migration files are used. The schema is created and changed through the Rack 
 
 The initial MCP tool set remains the three tools in Section 5 unless a change is agreed before implementation. Additional reliability behavior should not silently expand the AI tool permissions.
 
-The initial MCP tool set remains the three tools in Section 5 unless a change is agreed before implementation. Additional reliability behavior should not silently expand the AI tool permissions.
-
 ## 10. HTTP API conventions
 
 - The Human API follows the DA ecosystem protocol (`shared/da-system-protocol.md`): `POST /api`, a request envelope, and `ack`/`nack` responses.
