@@ -32,14 +32,15 @@ The game server will be implemented in Rust.
 
 The planned technology stack is:
 
-- Axum
-- Tokio
-- Serde / Serde JSON
-- HTTPS
+- Rust
+- Axum (HTTP web framework)
+- Tokio (asynchronous runtime)
+- Serde / Serde JSON (serialization and deserialization)
+- HTTPS (secure HTTP communication)
 
 ### 2.2 Communication protocol
 
-The server communicates exclusively through Http connections.
+The server communicates exclusively through HTTP request/response communication.
 
 Messages use JSON and the DA Ecosystem Protocol as their communication envelope.
 
@@ -77,6 +78,8 @@ Coordinates with more than 3 decimal places are invalid and must not be silently
 
 Internally, the server represents coordinates as integers scaled by 1,000. For example, coordinate `12.345` is represented internally as `12345`.
 
+All generated player and food coordinates must also use the same 0.001-unit coordinate precision.
+
 All distance calculations must use this integer representation to avoid floating-point precision errors.
 
 ### 3.2 Player starting positions
@@ -84,6 +87,8 @@ All distance calculations must use this integer representation to avoid floating
 Both players receive randomly generated starting positions.
 
 The minimum distance between the two starting positions is 20 units.
+
+Generated starting coordinates must follow the coordinate precision rules defined in Section 3.1.
 
 Players can occupy the same coordinates during gameplay. There is no collision or blocking system.
 
@@ -103,7 +108,11 @@ Initial food configuration:
 - Random energy volume: 50–200 per food item.
 - Maximum food count: 50.
 
+Food coordinates must follow the coordinate precision rules defined in Section 3.1.
+
 Food can spawn anywhere in the world, including at a player's current position.
+
+When a food object's remaining energy reaches zero, the food object is automatically removed from the world.
 
 ### 3.4 Food generation
 
@@ -112,6 +121,12 @@ At the end of each completed round, if the game continues:
 - There is a 30% chance of generating one new food item.
 - The maximum number of food objects is 50.
 - If the world already contains 50 food objects, no new food is generated.
+
+For each newly generated food item:
+
+- Its position is randomly generated within the world boundaries.
+- Its coordinates must follow the precision rules defined in Section 3.1.
+- Its initial energy volume is randomly generated between 50 and 200.
 
 Food does not grow or reproduce. It is generated randomly.
 
@@ -124,6 +139,8 @@ Each player can see:
 - Food IDs.
 - Food coordinates.
 - Remaining energy volume.
+
+Food information always reflects the current world state. Food objects that have been removed are no longer visible.
 
 The server does not reveal which player consumed food.
 
@@ -147,14 +164,13 @@ Energy represents both the player's health and survival resource.
 
 Rules:
 
-- Every completed round costs 1 energy for each surviving player.
+- Every completed round costs 1 energy for each surviving player. This cost is deducted at the end of the round.
 - Movement costs energy.
 - Attacking costs energy.
 - Eating restores energy.
 - Upgrades cost energy.
 - A player dies when energy reaches zero or below.
-
-A player cannot restore energy beyond their maximum energy.
+- A player cannot restore energy beyond their maximum energy.
 
 ---
 
@@ -269,6 +285,7 @@ Calculate:
 Where:
 
 - `ceil_sqrt(n)` means the smallest integer whose square is greater than or equal to `n`.
+- `ceil(n / 1000)` means division by 1,000 rounded up to the next integer.
 - Both calculations must use integer arithmetic, without floating-point operations.
 
 Use 64-bit integer arithmetic for these calculations.
