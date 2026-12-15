@@ -18,7 +18,7 @@ All tables use the Rack standard column layout from `shared/rack.md`. Every tabl
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | INTEGER | Primary key, `AUTOINCREMENT` |
+| `id` | INTEGER | Primary key; auto-assigned rowid |
 | `c1`–`c3` | VARCHAR(255) | Strings, maximum 255 characters |
 | `i1`–`i3` | INTEGER | Integers only |
 | `d1`–`d3` | DOUBLE | Numbers only |
