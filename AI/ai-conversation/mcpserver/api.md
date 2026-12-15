@@ -326,7 +326,7 @@ The same shape the AI API returns. `role` is never accepted in a payload.
 
 **`switch_active_thread`** — `key` required. Returns the now-active thread. `NOT_FOUND` when unknown, and the active thread is left unchanged.
 
-**`get_messages`** — `key` required; `limit` 1–100, default 20; `before_id` optional positive integer. Returns messages in chronological order, oldest first, scoped to that thread. `has_more` is computed by fetching `limit + 1` rows, never by testing whether the page is exactly `limit` long.
+**`get_messages`** — `key` required; `limit` 1–100, default 20; `before_id` optional positive integer; `after_id` optional integer, minimum 0. `before_id` pages backwards from that ID, `after_id` pages forwards from it, oldest first, with `after_id: 0` starting at the beginning. Passing both is `INVALID_REQUEST`. With neither, the newest page is returned. `has_more` means a further message exists beyond the page in the direction requested, computed by fetching `limit + 1` rows.
 
 **`post_human_message`** — `text` required, non-empty after trimming, maximum 20,000 code points. Stored verbatim; trimming is used only for the emptiness check. Returns the stored message with role `human`. The target is always the active thread; the payload never names one.
 
