@@ -141,8 +141,11 @@ Result when there is none, or when no thread is active:
 ```
 
 - Returns the page in chronological order, oldest first.
-- `before_id` returns messages with an ID strictly smaller than the value.
-- `has_more` is true only when an older message exists beyond the page. It is computed by fetching `limit + 1` rows, never by testing whether the page is exactly `limit` long.
+- `before_id` returns messages with an ID strictly smaller than the value: the newest page ending before that ID.
+- `after_id` returns messages with an ID strictly greater than the value, starting from the oldest. This is the catch-up direction: an AI that has already read up to a known ID fetches only what is new. `after_id: 0` starts at the beginning of the thread.
+- Passing both `before_id` and `after_id` is a schema violation and therefore a protocol error.
+- With neither, the result is the newest page.
+- `has_more` is true only when a further message exists beyond the page in the direction requested — older for `before_id` or the default, newer for `after_id`. It is computed by fetching `limit + 1` rows, never by testing whether the page is exactly `limit` long.
 - Empty result: `{"messages": [], "has_more": false}`.
 
 #### `post_ai_message`
