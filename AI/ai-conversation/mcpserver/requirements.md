@@ -217,13 +217,17 @@ The MCP Server is ready for its first release when:
 ## 13. Implementation approach
 
 1. Confirm this requirements document and the API permission boundaries.
-2. Define the D1 schema and migrations.
+2. Apply the schema defined in `database.md` through the Rack service.
 3. Implement shared database and validation logic.
 4. Implement the Human REST API.
 5. Implement the authenticated MCP endpoint and its three tools.
 6. Test authentication separation, thread behavior, message ordering, pagination, and error cases.
 7. Deploy to Cloudflare Workers and verify both interfaces against the same D1 data.
-8. Document the final API contract for the Dashboard requirements.
+8. Get the Human API section of `api.md` approved, then hand it to the Dashboard component.
+
+---
+
+**Architecture rule:** The MCP Server owns the data and messaging operations. The Dashboard owns the human-facing experience and login. AI clients connect through the AI API. All conversation data lives in one D1 database managed by the MCP Server.
 
 ---
 
