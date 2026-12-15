@@ -79,7 +79,7 @@ The AI API is the interface used by ChatGPT and other compatible AI clients.
 
 The MCP server exposes exactly these three tools in the initial version:
 
-### 5.1 `get_latest`
+### 5.1 `get_latest_message`
 
 Reads the newest message in the active thread.
 
@@ -89,7 +89,7 @@ Reads the newest message in the active thread.
 - If the active thread has no messages, return an explicit empty result.
 - The AI uses the role to determine whether a human message needs a response.
 
-### 5.2 `get_history`
+### 5.2 `get_message_history`
 
 Reads earlier messages from the active thread.
 
@@ -103,7 +103,7 @@ Behavior:
 - Do not silently truncate a page without indicating that more history exists.
 - The AI client uses this tool when it needs previous context.
 
-### 5.3 `post_ai`
+### 5.3 `post_ai_message`
 
 Stores a message written by the AI.
 
