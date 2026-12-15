@@ -119,7 +119,6 @@ The tables are created through the Rack service (`shared/rack.md`). There are no
 `create_table` produces the standard layout, `v1` defaulting to `CURRENT_TIMESTAMP`, a unique index on `c1` when requested, and an index on `v2`. It does not produce `CHECK` constraints, foreign keys, `NOT NULL`, or `AUTOINCREMENT`.
 
 `create_index` takes one column. `(i1, id)` is unnecessary: SQLite appends the rowid to every index and `id` is the rowid, so `(i1)` already serves `WHERE i1 = ? ORDER BY id`.
-```
 
 ## 8. Enforcement
 
