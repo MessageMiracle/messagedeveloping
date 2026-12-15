@@ -93,14 +93,17 @@ Use a clear, purpose-built conversation and message schema. Do not depend on unr
 
 Keep the data model portable enough that the storage technology can be changed later without changing the product's behavior.
 
-## 9. Security and privacy
+9. Security and privacy
 
-- Never put API tokens, passwords, or other secrets in source control or browser code.
-- Protect write operations from unauthorized use.
-- Keep administrative actions separate from ordinary AI message operations.
-- Validate conversation IDs and message input on the server.
-- Do not expose one user's conversations to another user. If the first version is single-user, document that limitation and protect access accordingly.
-- Use HTTPS for all network communication.
+This is a permanently single-user system. There is one owner and no other users, now or in the future. Multi-user accounts, roles, teams, sharing, and tenant separation are not part of the product.
+
+    The system stores only the owner's conversations.
+    Protect the website and server write operations so strangers cannot use or modify the owner's system.
+    Protect read operations too: conversation history is private and must not be publicly accessible.
+    Keep administrative operations separate from ordinary AI message operations.
+    Never put API tokens, passwords, or other secrets in source control or browser code.
+    Validate conversation IDs and message input on the server.
+    Use HTTPS for all network communication.
 
 ## 10. Reliability
 
