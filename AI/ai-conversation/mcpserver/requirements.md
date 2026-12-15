@@ -229,6 +229,3 @@ The MCP Server is ready for its first release when:
 
 **Architecture rule:** The MCP Server owns the data and messaging operations. The Dashboard owns the human-facing experience and login. AI clients connect through the AI API. All conversation data lives in one D1 database managed by the MCP Server.
 
----
-
-**Architecture rule:** The MCP Server owns the data and messaging operations. The Dashboard owns the human-facing experience and login. AI clients connect through the AI API. All conversation data lives in one D1 database managed by the MCP Server.
