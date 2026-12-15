@@ -286,7 +286,7 @@ The HTTP status matches the outcome: `200` for `ack`, `4xx` or `5xx` for `nack`.
 | `get_thread` | `{key}` | `{thread}` |
 | `get_active_thread` | `{}` | `{thread}` or `{thread: null}` |
 | `switch_active_thread` | `{key}` | `{thread}` |
-| `get_messages` | `{key, limit?, before_id?}` | `{messages[], has_more}` |
+| `get_messages` | `{key, limit?, before_id?, after_id?}` | `{messages[], has_more}` |
 | `post_human_message` | `{text}` | `{message}` |
 
 ### 4.3 Objects
