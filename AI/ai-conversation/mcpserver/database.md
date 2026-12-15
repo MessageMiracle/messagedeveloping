@@ -8,9 +8,9 @@
 
 ## 1. Purpose
 
-This document defines the D1 database of the MCP Server: its tables, column meanings, constraints, indexes, and migrations.
+This document defines the D1 database of the MCP Server: its tables, column meanings, indexes, and how each rule is enforced.
 
-The requirements document states the invariants the system must keep. This document states how the database enforces them. If the two disagree, the requirements win and this document is wrong.
+The requirements document states the invariants the system must keep. This document states where each invariant is enforced. If the two disagree, the requirements win and this document is wrong.
 
 ## 2. Layout
 
