@@ -174,14 +174,15 @@ The initial MCP tool set remains the three tools in Section 5 unless a change is
 
 ## 10. HTTP API conventions
 
-- Use appropriate HTTP methods: GET for reads and POST for creation or state changes.
-- Use JSON for structured API requests and responses.
-- Message submission accepts a JSON body with a named `text` field.
-- Return appropriate status codes, including 400 for invalid input, 401 for missing/invalid credentials, 404 for unknown resources, and 500 for unexpected server errors.
-- Use a consistent JSON error shape.
+- The Human API follows the DA ecosystem protocol (`shared/da-system-protocol.md`): `POST /api`, a request envelope, and `ack`/`nack` responses.
+- The MCP endpoint follows the MCP specification instead; these conventions do not apply to it.
+- Use JSON for structured requests and responses.
+- Message submission carries the text in a named `text` field in the payload.
+- Set the HTTP status alongside the response type: 400 for invalid input, 401 for missing or invalid credentials, 404 for unknown resources, 409 for a conflicting state, 500 for unexpected failures.
+- Use a consistent error payload shape.
 - Do not reveal stack traces, SQL details, secrets, or internal environment values to clients.
 
-The REST paths and JSON schemas are defined in `api.md`; the conventions above constrain them.
+Action names, payloads, results, and error codes are defined in `api.md`.
 
 ## 11. Out of scope
 
