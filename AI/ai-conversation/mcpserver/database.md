@@ -116,7 +116,7 @@ The tables are created through the Rack service (`shared/rack.md`). There are no
 {"action":"exec","payload":{"query":"CREATE UNIQUE INDEX idx_mcp_threads_i3 ON mcp_threads(i3) WHERE i3 = 1"}}
 ```
 
-`create_table` produces the standard layout, `v1` defaulting to `CURRENT_TIMESTAMP`, a unique index on `c1` when requested, and an index on `v2`. It does not produce `CHECK` constraints, foreign keys, `NOT NULL`, or `AUTOINCREMENT`.
+`create_table` produces the standard layout, `v1` set on insert by the service, a unique index on `c1` when requested, and an index on `v2`. It does not produce `CHECK` constraints, foreign keys, `NOT NULL`, or `AUTOINCREMENT`.
 
 `create_index` takes one column. `(i1, id)` is unnecessary: SQLite appends the rowid to every index and `id` is the rowid, so `(i1)` already serves `WHERE i1 = ? ORDER BY id`.
 
@@ -155,7 +155,6 @@ There are no migration files. The Rack service is the only path for creating or 
 ## 12. Pending decisions
 
 - `mcp_messages.c1`: kept for now. If dropped, remove the column and `idx_mcp_messages_c1`.
-- Foreign key enforcement on D1 must be verified on the real database before release, rather than assumed.
 - Optional: a trigger asserting `mcp_messages.c1` equals the owning thread's `c1`. Not required while the server writes both values from one row.
 
 ## 13. Change policy
