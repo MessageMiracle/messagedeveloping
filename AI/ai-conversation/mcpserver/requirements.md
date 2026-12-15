@@ -181,7 +181,9 @@ The server must enforce these boundaries even if a client manually calls an endp
 
 ## 8. Data model
 
-Use a purpose-built, understandable relational schema in D1.
+Conversation data is stored in D1 in two tables: `mcp_threads` and `mcp_messages`. A third table, `mcp_logs`, holds diagnostic request logs and is not part of the conversation record.
+
+The tables use the Rack standard column layout defined in `shared/rack.md`. The mapping of semantic fields to those slots, the indexes, and the way each rule is enforced are defined in `database.md`. That document is part of these requirements and must be kept in step with the implementation.
 
 At minimum, store:
 
@@ -205,13 +207,15 @@ At minimum, store:
 Requirements:
 - A message must always belong to an existing thread.
 - Role values must be constrained to the two supported roles.
+- At most one thread may be active, and the database must enforce it.
 - Use indexes for thread lookup and chronological message retrieval.
-- Message IDs must be globally unique and monotonically increasing for normal inserts; deleting or switching threads must not reset the sequence.
+- Message IDs must be globally unique and monotonically increasing for normal inserts. Messages are never deleted, so the sequence cannot be reset by deleting or switching threads.
 - Store message text without silently changing its content.
-- Use database constraints and parameterized SQL queries.
+- Use parameterized SQL queries, and database constraints where the schema supports them.
 - The database is the authoritative history; clients must not be treated as the source of truth.
+- The diagnostic log must never contain credentials or tokens, and must not be used as a source of conversation state.
 
-The exact SQL schema and migration files will be defined during implementation.
+No migration files are used. The schema is created and changed through the Rack service as described in `database.md`.
 
 ## 9. Message ordering and reliability
 
