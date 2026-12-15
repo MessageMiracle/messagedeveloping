@@ -108,29 +108,6 @@ The server must enforce these boundaries even if a client manually calls an endp
 
 Paths, request and response bodies, pagination parameters, and error shapes are defined in `api.md`, which is part of these requirements. The Human API section of that document is still proposed and needs the owner's approval before the Dashboard is built against it.
 
-### 6.2 Human messages
-
-- Accept a human message for the active thread.
-- The server assigns the role `human`; the caller cannot select another role.
-- Store the message and return its ID and confirmation.
-- Reject empty or invalid message content.
-
-### 6.3 Conversation reading
-
-- Read the messages in a specified thread for Dashboard history display.
-- Support pagination so long conversations can be loaded incrementally.
-- Return messages in chronological order.
-- Include message ID, role, content, and creation time.
-- Provide the active thread information needed by the Dashboard.
-
-### 6.4 API permission boundary
-
-The Human API can create and switch threads, read thread lists and histories, and post human messages. It cannot post AI messages.
-
-The AI API can read the active conversation and post AI messages. It cannot create or switch threads, list all threads, or post human messages.
-
-The server must enforce these boundaries even if a client manually calls an endpoint or submits a forged role value.
-
 ## 7. Active thread behavior
 
 - There is one active thread for this single-owner deployment.
