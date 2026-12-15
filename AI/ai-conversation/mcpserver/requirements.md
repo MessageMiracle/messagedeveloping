@@ -222,7 +222,7 @@ The MCP Server is ready for its first release when:
 1. Confirm this requirements document and the API permission boundaries.
 2. Apply the schema defined in `database.md` through the Rack service.
 3. Implement shared database and validation logic.
-4. Implement the Human API actions: create_thread, list_threads, get_thread, get_active_thread, switch_active_thread, get_messages, post_human_message.
+4. Implement the Human API actions defined in `api.md`.
 5. Implement the authenticated MCP endpoint and its three tools.
 6. Test authentication separation, thread behavior, message ordering, pagination, and error cases.
 7. Deploy to Cloudflare Workers and verify both interfaces against the same D1 data.
