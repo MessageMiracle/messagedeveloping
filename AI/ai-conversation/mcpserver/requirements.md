@@ -71,65 +71,18 @@ The server has two independent API credentials:
 
 ## 5. AI API — MCP interface
 
-The AI API is the interface used by ChatGPT and other compatible AI clients.
+The AI API is the interface used by ChatGPT and other MCP-compatible AI clients.
 
-**Endpoint:** `POST /mcp`
+- **Endpoint:** `POST /mcp`
+- **Authentication:** AI API token only.
+- **Protocol version:** `2025-06-18`, negotiated during initialization.
+- **Tools:** exactly `get_latest_message`, `get_message_history`, and `post_ai_message`.
 
-**Authentication:** AI API token only.
+The AI API is keyless. AI clients never provide, receive, or learn a thread identifier, and they cannot create threads or change which thread is active. Every tool operates on the active thread, resolved when that individual call executes. A human may switch threads between two calls, so separate calls are not guaranteed to address the same thread.
 
-The MCP server exposes exactly these three tools in the initial version:
+The server assigns message roles. The AI API can write only as `ai` and can never write as the human.
 
-### 5.1 `get_latest_message`
-
-Reads the newest message in the active thread.
-
-- No thread key is required or exposed to the AI client.
-- The role is either `human` or `ai`.
-- The AI uses the role to determine whether a human message needs a response.
-- Return the result as an object with a single `message` field:
-
-  ```json
-  {"message": {"id": 42, "role": "human", "content": "...", "created_at": "..."}}
-  ```
-- If the active thread has no messages, return `{"message": null}`.
-- Never place `content` at the top level of the result. The MCP envelope already has a `content` array, and a top-level `content` in the tool result is overwritten by clients, so the model receives nothing.
-
-
-### 5.2 `get_message_history`
-
-Reads earlier messages from the active thread.
-
-Arguments:
-- `limit`: optional page size; default 20, maximum 100.
-- `before_id`: optional message ID used to retrieve an earlier page.
-
-Behavior:
-- Return messages in chronological order (oldest first within the returned page).
-- Return a `has_more` indicator.
-- Do not silently truncate a page without indicating that more history exists.
-- The AI client uses this tool when it needs previous context.
-
-### 5.3 `post_ai_message`
-
-Stores a message written by the AI.
-
-Arguments:
-- `text`: required message text.
-
-Behavior:
-- The server assigns the role `ai`; the client cannot choose or override it.
-- The message is saved to the active thread.
-- Return confirmation and the newly created message ID.
-- Reject empty or invalid message content.
-- This tool cannot create threads, change the active thread, or post as the human.
-
-### 5.4 MCP behavior
-
-- The MCP endpoint is stateless; it does not depend on an MCP session or Durable Object.
-- The server must implement the agreed MCP protocol version and return valid MCP responses.
-- Unknown tool names return a clear tool error.
-- Tool results must use a consistent response structure. In particular, application data must not collide with or replace the MCP protocol's own response envelope.
-- The AI API must not expose the Human API token or Human API-only operations.
+Tool arguments, result shapes, JSON schemas, error classification, and transport details are defined in `api.md`, which is part of these requirements. Adding or removing a tool, or changing any statement above, requires changing this document.
 
 ## 6. Human API — REST interface
 
@@ -139,17 +92,21 @@ The Human API is used by the Dashboard backend. It is not called directly from b
 
 The Human API provides these capabilities:
 
-### 6.1 Thread management
-
-- Create a new thread with an optional topic.
-- Generate the thread's public identifier on the server using a cryptographically secure random generator.
-- List threads, including their topic, identifier, active status, message count, and last activity time.
-- Support searching threads by topic or identifier.
-- Support pagination for thread lists.
-- Switch the active thread after validating that the requested thread exists.
-- Read the currently active thread.
+- **Threads:** create a thread with an optional topic; list, search, and paginate threads; read one thread; read the active thread; switch the active thread after validating that it exists.
+- **Human messages:** post a message to the active thread. The server assigns the role `human`; the caller cannot select a role.
+- **Conversation reading:** read a thread's messages in chronological order, paginated so long conversations load incrementally, including message ID, role, content, and creation time.
 
 Creating a thread makes it the active thread.
+
+### 6.1 API permission boundary
+
+The Human API can create and switch threads, read thread lists and histories, and post human messages. It cannot post AI messages.
+
+The AI API can read the active conversation and post AI messages. It cannot create or switch threads, list all threads, or post human messages.
+
+The server must enforce these boundaries even if a client manually calls an endpoint or submits a forged role value.
+
+Paths, request and response bodies, pagination parameters, and error shapes are defined in `api.md`, which is part of these requirements. The Human API section of that document is still proposed and needs the owner's approval before the Dashboard is built against it.
 
 ### 6.2 Human messages
 
