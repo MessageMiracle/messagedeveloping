@@ -16,8 +16,8 @@ The database layout and the enforcement of each rule are defined in `database.md
 
 - All requests and responses are JSON over HTTPS. `Content-Type: application/json; charset=utf-8`.
 - Two independent credentials, never interchangeable:
-- `AI_API_TOKEN` — MCP endpoint only.
-- HUMAN_API_TOKEN — Human API only.
+  - `AI_API_TOKEN` — MCP endpoint only.
+  - `HUMAN_API_TOKEN` — Human API only.
 - Both are sent as `Authorization: Bearer <token>`. Missing or invalid credentials are rejected before any other processing, with `401`.
 - Timestamps are ISO 8601 UTC with a `Z` suffix, for example `2026-12-15T05:20:00Z`. The Worker converts the stored value at the response boundary.
 - Message text is stored verbatim. Whitespace-only text is rejected; text is never trimmed, normalized, or truncated on the way in.
