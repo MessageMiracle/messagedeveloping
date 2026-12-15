@@ -366,7 +366,7 @@ Error payloads use the same shape as `rack.md`:
 
 ## 6. Open items
 
-- Human API path prefix (`/api/...` above) and endpoint names need owner approval.
+- Confirm the service name (ai-conversation) used in the envelope and in /meta.
 - `message_count` and `last_activity_at` are derived on read. If thread listing becomes slow, they move to stored columns and this document changes.
 - Thread list pagination is `limit`/`offset`. Cursor pagination is only needed if the list grows large.
 - No idempotency keys. A retried `POST` creates a second message.
