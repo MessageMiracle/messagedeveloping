@@ -213,23 +213,80 @@ The split matters: a schema violation never reaches execution, and an execution 
 - A human may switch threads between two tool calls, in which case the second call addresses the new thread. This is accepted behavior, not a bug.
 - No active thread: reads return empty results, writes return `isError: true`.
 
-## 4. Human API — REST
+## 4. Human API — DA protocol
 
-**Status: proposed.** The requirements define the capabilities; the paths, bodies, and field names below are a proposal for the owner to approve before the Dashboard is built.
+The Human API follows the DA ecosystem protocol (`shared/da-system-protocol.md`, v2.1). It is used by the Dashboard backend only, never by browser JavaScript.
 
-### 4.1 Endpoints
+### 4.1 Transport
 
-| Method | Path | Purpose |
+- Endpoint: `POST /api`
+- Authentication: `Authorization: Bearer <HUMAN_API_TOKEN>`, required on `/api` and `/meta`.
+- Content type: `application/json; charset=utf-8`.
+- Service name: `ai-conversation`
+- `responder_id`: `ai-conversation/default`
+
+Request:
+
+```json
+{
+  "version": "v1",
+  "type": "request",
+  "request_id": "req-001",
+  "service": "ai-conversation",
+  "action": "get_active_thread",
+  "payload": {}
+}
+```
+
+- `version` defaults to `v1`; only `v1` is supported.
+- `request_id` is echoed unchanged.
+- `service` is accepted and ignored; one service answers on this endpoint.
+
+Success:
+
+```json
+{
+  "type": "ack",
+  "request_id": "req-001",
+  "responder_id": "ai-conversation/default",
+  "payload": { "thread": null }
+}
+```
+
+Failure:
+
+```json
+{
+  "type": "nack",
+  "request_id": "req-001",
+  "responder_id": "ai-conversation/default",
+  "payload": { "status": "error", "code": "NOT_FOUND", "message": "thread not found" }
+}
+```
+
+The HTTP status matches the outcome: `200` for `ack`, `4xx` or `5xx` for `nack`.
+
+`GET /meta` returns the service descriptor and requires the token:
+
+```json
+{ "service_name": "ai-conversation", "instance_id": "default", "app_version": "1.0.0", "protocol_version": "v1" }
+```
+
+### 4.2 Actions
+
+| Action | Payload | Result |
 |---|---|---|
-| `POST` | `/api/threads` | Create a thread; it becomes active |
-| `GET` | `/api/threads?q=&limit=&offset=` | List and search threads |
-| `GET` | `/api/threads/{key}` | Read one thread |
-| `GET` | `/api/active` | Read the active thread |
-| `POST` | `/api/active` | Switch the active thread |
-| `GET` | `/api/threads/{key}/messages?limit=&before_id=` | Read a thread's messages |
-| `POST` | `/api/messages` | Post a human message to the active thread |
+| `create_thread` | `{topic?}` | `{thread}` |
+| `list_threads` | `{limit?, offset?}` | `{total, threads[]}` |
+| `get_thread` | `{key}` | `{thread}` |
+| `get_active_thread` | `{}` | `{thread}` or `{thread: null}` |
+| `switch_active_thread` | `{key}` | `{thread}` |
+| `get_messages` | `{key, limit?, before_id?}` | `{messages[], has_more}` |
+| `post_human_message` | `{text}` | `{message}` |
 
-### 4.2 Thread object
+### 4.3 Objects
+
+Thread:
 
 ```json
 {
@@ -242,81 +299,58 @@ The split matters: a schema violation never reaches execution, and an execution 
 }
 ```
 
-`last_activity_at` is `null` for a thread with no messages. `message_count` is derived, not stored.
+`last_activity_at` is `null` when the thread has no messages. `message_count` is derived on read.
 
-### 4.3 Message object
+Message:
 
 ```json
-{
-  "id": 42,
-  "role": "human",
-  "content": "...",
-  "created_at": "2026-12-15T05:20:00Z"
-}
+{ "id": 42, "role": "human", "content": "...", "created_at": "2026-12-15T05:20:00Z" }
 ```
 
-The same shape the AI API returns. `role` is never accepted in a request.
+The same shape the AI API returns. `role` is never accepted in a payload.
 
-### 4.4 Endpoint details
+### 4.4 Action details
 
-**`POST /api/threads`**
+**`create_thread`** — `topic` optional, maximum 255 code points, defaults to `""`. Returns the thread with `active: true`. Creating and activating happen in one atomic write.
 
-Request: `{"topic": "..."}` — optional, defaults to `""`, maximum 255 characters.
-Response `201`: the thread object, with `"active": true`.
-The new thread becomes the only active thread in the same atomic write.
+**`list_threads`** — `limit` 1–100, default 20; `offset` ≥ 0, default 0. Returns `total` (all threads) and the page, ordered by `last_activity_at` descending, then by ID descending. There is no search action.
 
-**`GET /api/threads`**
+**`get_thread`** — `key` required. `NOT_FOUND` when unknown.
 
-Query: `q` optional, matches topic or key; `limit` 1–100, default 20; `offset` ≥ 0, default 0.
-Response `200`: `{"total": 12, "threads": [ ... ]}`, ordered by `last_activity_at` descending, then by `id` descending.
+**`get_active_thread`** — no payload fields. Returns `{"thread": null}` when no thread is active.
 
-**`GET /api/threads/{key}`**
+**`switch_active_thread`** — `key` required. Returns the now-active thread. `NOT_FOUND` when unknown, and the active thread is left unchanged.
 
-Response `200`: the thread object. `404` when unknown.
+**`get_messages`** — `key` required; `limit` 1–100, default 20; `before_id` optional positive integer. Returns messages in chronological order, oldest first, scoped to that thread. `has_more` is computed by fetching `limit + 1` rows, never by testing whether the page is exactly `limit` long.
 
-**`GET /api/active`**
-
-Response `200`: `{"thread": { ... }}` or `{"thread": null}` when no thread is active.
-
-**`POST /api/active`**
-
-Request: `{"key": "..."}`.
-Response `200`: `{"thread": { ... }}` for the now-active thread.
-`404` when the key is unknown; the active thread is unchanged.
-
-**`GET /api/threads/{key}/messages`**
-
-Query: `limit` 1–100, default 20; `before_id` optional, positive integer.
-Response `200`: `{"messages": [ ... ], "has_more": false}`, chronological, oldest first. `404` when the thread is unknown.
-
-**`POST /api/messages`**
-
-Request: `{"text": "..."}` — required, non-empty, maximum 20,000 code points.
-Response `201`: `{"message": { ... }}` with role `human`.
-`409` with code `no_active_thread` when no thread is active.
-The target thread is always the active thread; the request never names one.
+**`post_human_message`** — `text` required, non-empty after trimming, maximum 20,000 code points. Stored verbatim; trimming is used only for the emptiness check. Returns the stored message with role `human`. The target is always the active thread; the payload never names one.
 
 ### 4.5 Errors
 
+Error payloads use the same shape as `rack.md`:
+
 ```json
-{"error": {"code": "not_found", "message": "thread not found"}}
+{ "status": "error", "code": "NOT_FOUND", "message": "thread not found" }
 ```
 
 | HTTP | `code` | Cause |
 |---|---|---|
-| `400` | `invalid_request` | Missing or malformed body, bad pagination, empty or over-long text |
-| `401` | `unauthorized` | Missing or invalid token |
-| `404` | `not_found` | Unknown thread key |
-| `409` | `no_active_thread` | Write attempted with no active thread |
-| `413` | `payload_too_large` | Request body above the limit |
-| `500` | `internal` | Unexpected failure |
+| `400` | `INVALID_JSON` | Body is not valid JSON |
+| `400` | `INVALID_REQUEST` | Envelope or payload fields missing, malformed, out of range, or undeclared |
+| `400` | `UNKNOWN_ACTION` | `action` is not one of the seven |
+| `401` | `UNAUTHORIZED` | Missing or invalid token |
+| `404` | `NOT_FOUND` | Unknown thread key |
+| `409` | `NO_ACTIVE_THREAD` | `post_human_message` with no active thread |
+| `413` | `PAYLOAD_TOO_LARGE` | Request body above 64 KB |
+| `500` | `INTERNAL_ERROR` | Unexpected failure |
 
 ### 4.6 Constraints
 
-- The Human API cannot post as `ai`. There is no endpoint that accepts a role.
-- The Human API cannot read or write MCP tool results; the two surfaces share data, not transport.
-- Thread keys are generated server-side, 16 characters, unique. A client never supplies one on creation.
-- Switching the active thread is a single atomic write. No request can observe a state with zero or two active threads.
+- No payload accepts a `role`; the server assigns it.
+- No payload supplies a thread key on creation; keys are generated server-side, 16 characters, unique.
+- Undeclared payload fields are rejected with `INVALID_REQUEST`.
+- Switching the active thread is one atomic write; no request can observe zero or two active threads.
+- Timestamps are ISO 8601 UTC with a `Z` suffix.
 
 ## 5. Permission matrix
 
