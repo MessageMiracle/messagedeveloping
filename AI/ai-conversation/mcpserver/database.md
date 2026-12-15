@@ -154,7 +154,7 @@ There are no migration files. The Rack service is the only path for creating or 
 
 ## 12. Pending decisions
 
-- `mcp_messages.c1`: kept for now. If dropped, remove the column, the `NOT NULL`, and `idx_mcp_messages_c1`.
+- `mcp_messages.c1`: kept for now. If dropped, remove the column and `idx_mcp_messages_c1`.
 - Foreign key enforcement on D1 must be verified on the real database before release, rather than assumed.
 - Optional: a trigger asserting `mcp_messages.c1` equals the owning thread's `c1`. Not required while the server writes both values from one row.
 
