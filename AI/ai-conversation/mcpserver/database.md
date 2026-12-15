@@ -114,7 +114,7 @@ The tables are created through the Rack service (`shared/rack.md`). There are no
 {"action":"create_table","payload":{"table_name":"mcp_logs","c1_unique":false}}
 {"action":"exec","payload":{"query":"CREATE INDEX IF NOT EXISTS idx_mcp_messages_i1 ON mcp_messages(i1)"}}
 {"action":"exec","payload":{"query":"CREATE UNIQUE INDEX IF NOT EXISTS idx_mcp_threads_i3 ON mcp_threads(i3) WHERE i3 = 1"}}
-
+```
 
 ## 8. Enforcement
 
