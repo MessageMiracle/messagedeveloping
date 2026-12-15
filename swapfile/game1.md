@@ -71,7 +71,13 @@ The world is a two-dimensional continuous coordinate space.
 - Minimum coordinate: `(0, 0)`.
 - Maximum coordinate: `(100, 100)`.
 
-Coordinates use floating-point numbers.
+Coordinates support up to 3 decimal places.
+
+Coordinates with more than 3 decimal places are invalid and must not be silently rounded.
+
+Internally, the server represents coordinates as integers scaled by 1,000. For example, coordinate `12.345` is represented internally as `12345`.
+
+All distance calculations must use this integer representation to avoid floating-point precision errors.
 
 ### 3.2 Player starting positions
 
@@ -218,30 +224,39 @@ The MVP supports the following actions.
 
 ### 6.1 Move
 
-A player moves by specifying destination coordinates `(x, y)`.
+A player moves by specifying a destination coordinate:
 
-Rules:
+- `x`: destination X coordinate.
+- `y`: destination Y coordinate.
 
-- Movement can be in any direction.
-- Maximum movement distance per action: 3 world units.
-- The destination must be within the world boundaries.
-- Movement energy cost is the distance rounded up to the nearest integer.
+**Movement rules:**
 
-Formula:
+- A player can move in any direction.
+- Maximum movement distance per action: 3 units.
+- The destination must be within the world boundaries (0 to 100 for both X and Y).
+- Coordinates support up to 3 decimal places, as defined in Section 3.1.
+- Movement distance is calculated from the player's current position to the requested destination using the Euclidean distance formula:
 
-`energy_cost = ceil(distance)`
+  `distance = sqrt((x2 - x1)^2 + (y2 - y1)^2)`
 
-Examples:
+- The server must calculate distance using the integer-scaled coordinate representation defined in Section 3.1 to avoid floating-point precision errors.
+- Movement energy cost is the distance rounded up to the nearest integer:
 
-| Distance | Energy cost |
-|---:|---:|
-| 1.0 | 1 |
-| 1.5 | 2 |
-| 2.3 | 3 |
+  `energy_cost = ceil(distance)`
 
-If the destination is outside the world boundaries, the action is invalid.
+**Movement validation:**
 
-An invalid move consumes an action slot but deducts no energy and does not change the player's position.
+- If the destination is outside the world boundaries, the move is invalid.
+- If the movement distance exceeds 3 units, the move is invalid.
+- If the player does not have enough energy to pay the movement cost, the move is invalid.
+- An invalid move consumes one action slot but deducts no energy and does not change the player's position.
+
+For a valid move:
+
+1. Deduct the movement energy cost.
+2. Update the player's position to the requested destination.
+
+Moves from both players during the same action stage are resolved independently and simultaneously.
 
 ### 6.2 Eat
 
@@ -287,12 +302,14 @@ There is no distance restriction for attacks in the MVP.
 
 **Attack affordability:**
 
+- The minimum energy that can be spent on an attack is 2.
+- The requested energy amount must be a positive integer.
 - The server checks each player's available energy at the beginning of the Attack stage.
 - A player cannot spend more energy than they have available at that moment.
-- If the requested energy amount exceeds the available energy, the attack is invalid.
+- If the requested energy amount is less than 2 or exceeds the available energy, the attack is invalid.
 - An invalid attack consumes one action slot but deducts no energy and deals no damage.
 
-Damage formula:
+**Damage calculation:**
 
 `damage = floor(energy_spent / 2)`
 
@@ -300,12 +317,16 @@ Examples:
 
 | Energy spent | Damage |
 |---:|---:|
+| 2 | 1 |
+| 3 | 1 |
 | 100 | 50 |
 | 101 | 50 |
 | 200 | 100 |
 | 201 | 100 |
 
 The full amount of energy spent is deducted, including any remainder that does not produce damage.
+
+**Simultaneous attacks:**
 
 Attacks from both players during the same action stage are resolved simultaneously:
 
@@ -316,7 +337,7 @@ Attacks from both players during the same action stage are resolved simultaneous
 
 Both attacks take effect before the server checks deaths.
 
-Self-attacks are invalid.
+Self-attacks are invalid. An invalid self-attack consumes one action slot but deducts no energy and deals no damage.
 
 ### 6.4 Query
 
@@ -681,7 +702,7 @@ The game engine should remain independent of the HTTP transport and DA Ecosystem
 
 These are not reasons to delay the first specification, but should be checked before implementation is finalized.
 
-1. **Query distance threshold:** The world is 100 × 100, so the maximum possible distance between two points is approximately 141.42 units. With the current `<=200` / `>200` threshold, the distance query will always return `<=200`. This threshold may need adjustment.
+1. **Query distance threshold:** The world is 100 × 100, so the maximum possible distance between two points is approximately 141.42 units. With the current `<=30` / `>30` threshold, the distance query will always return `<=30`. This threshold may need adjustment.
 2. **Floating-point precision:** Define a consistent numerical precision policy for coordinates and movement calculations.
 
 ---
