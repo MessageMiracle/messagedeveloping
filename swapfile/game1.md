@@ -684,10 +684,6 @@ These are not reasons to delay the first specification, but should be checked be
 1. **Query distance threshold:** The world is 100 × 100, so the maximum possible distance between two points is approximately 141.42 units. With the current `<=200` / `>200` threshold, the distance query will always return `<=200`. This threshold may need adjustment.
 2. **Floating-point precision:** Define a consistent numerical precision policy for coordinates and movement calculations.
 
-These details can be finalized before producing the coding-ready implementation specification.
-
-These details can be finalized before producing the coding-ready implementation specification.
-
 ---
 
 **End of v0.1**
