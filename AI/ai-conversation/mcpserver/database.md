@@ -104,91 +104,36 @@ Rules:
 - The table is pruned on write so it cannot grow without bound. Retention: the newest 5,000 rows.
 - Nothing reads conversation state from this table. It is write-only for diagnostics.
 
-## 7. DDL
+## 7. Creation
 
-```sql
-CREATE TABLE mcp_threads (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  c1 VARCHAR(255) NOT NULL UNIQUE,
-  c2 VARCHAR(255) NOT NULL DEFAULT '',
-  c3 VARCHAR(255),
-  i1 INTEGER,
-  i2 INTEGER,
-  i3 INTEGER NOT NULL DEFAULT 0 CHECK (i3 IN (0, 1)),
-  d1 DOUBLE,
-  d2 DOUBLE,
-  d3 DOUBLE,
-  t1 TEXT,
-  t2 TEXT,
-  t3 TEXT,
-  v1 TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  v2 TIMESTAMP,
-  v3 TIMESTAMP
-);
+The tables are created through the Rack service (`shared/rack.md`). There are no migration files in this repository.
 
-CREATE UNIQUE INDEX idx_mcp_threads_i3 ON mcp_threads(i3) WHERE i3 = 1;
-CREATE INDEX idx_mcp_threads_v2 ON mcp_threads(v2);
-
-CREATE TABLE mcp_messages (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  c1 VARCHAR(255) NOT NULL,
-  c2 VARCHAR(255),
-  c3 VARCHAR(255),
-  i1 INTEGER NOT NULL REFERENCES mcp_threads(id) ON DELETE RESTRICT,
-  i2 INTEGER NOT NULL CHECK (i2 IN (1, 101)),
-  i3 INTEGER,
-  d1 DOUBLE,
-  d2 DOUBLE,
-  d3 DOUBLE,
-  t1 TEXT NOT NULL CHECK (length(trim(t1)) > 0),
-  t2 TEXT,
-  t3 TEXT,
-  v1 TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  v2 TIMESTAMP,
-  v3 TIMESTAMP
-);
-
-CREATE INDEX idx_mcp_messages_i1 ON mcp_messages(i1, id);
-CREATE INDEX idx_mcp_messages_c1 ON mcp_messages(c1, id);
-
-CREATE TABLE mcp_logs (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  c1 VARCHAR(255) NOT NULL,
-  c2 VARCHAR(255),
-  c3 VARCHAR(255),
-  i1 INTEGER,
-  i2 INTEGER,
-  i3 INTEGER,
-  d1 DOUBLE,
-  d2 DOUBLE,
-  d3 DOUBLE,
-  t1 TEXT,
-  t2 TEXT,
-  t3 TEXT,
-  v1 TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  v2 TIMESTAMP,
-  v3 TIMESTAMP
-);
-
-CREATE INDEX idx_mcp_logs_v1 ON mcp_logs(v1);
+```json
+{"action":"create_table","payload":{"table_name":"mcp_threads","c1_unique":true}}
+{"action":"create_table","payload":{"table_name":"mcp_messages","c1_unique":false}}
+{"action":"create_table","payload":{"table_name":"mcp_logs","c1_unique":false}}
+{"action":"create_index","payload":{"table_name":"mcp_messages","column":"i1"}}
+{"action":"exec","payload":{"query":"CREATE UNIQUE INDEX idx_mcp_threads_i3 ON mcp_threads(i3) WHERE i3 = 1"}}
 ```
 
-## 8. Constraints and indexes
+`create_table` produces the standard layout, `v1` defaulting to `CURRENT_TIMESTAMP`, a unique index on `c1` when requested, and an index on `v2`. It does not produce `CHECK` constraints, foreign keys, `NOT NULL`, or `AUTOINCREMENT`.
 
-| Name | Type | Definition | Enforces |
-|---|---|---|---|
-| `mcp_threads.c1` | UNIQUE | `UNIQUE (c1)` | Public thread identifier is unique |
-| `idx_mcp_threads_i3` | Partial unique index | `(i3) WHERE i3 = 1` | At most one active thread |
-| `idx_mcp_threads_v2` | Index | `(v2)` | Thread list ordered by last activity |
-| `mcp_threads.i3` | CHECK | `i3 IN (0, 1)` | Active flag is boolean |
-| `mcp_messages.i1` | Foreign key | `REFERENCES mcp_threads(id)` | A message belongs to an existing thread |
-| `mcp_messages.i2` | CHECK | `i2 IN (1, 101)` | Role is `ai` or `human` |
-| `mcp_messages.t1` | CHECK | `length(trim(t1)) > 0` | Content is not empty |
-| `idx_mcp_messages_i1` | Index | `(i1, id)` | Newest message and history of one thread |
-| `idx_mcp_messages_c1` | Index | `(c1, id)` | Same, by public identifier |
-| `idx_mcp_logs_v1` | Index | `(v1)` | Log pruning and time-range queries |
+`create_index` takes one column. `(i1, id)` is unnecessary: SQLite appends the rowid to every index and `id` is the rowid, so `(i1)` already serves `WHERE i1 = ? ORDER BY id`.
+```
 
-Index names follow the Rack convention `idx_<table>_<column>`.
+## 8. Enforcement
+
+| Rule | Enforced by | How |
+|---|---|---|
+| Public thread identifier is unique | database | unique index on `mcp_threads.c1` |
+| At most one active thread | database | partial unique index on `mcp_threads.i3` where `i3 = 1` |
+| Role is `ai` or `human` | Worker | rejects any code other than `1` or `101` |
+| A message belongs to an existing thread | Worker | resolves the thread first; unknown thread is rejected |
+| Content is not empty | Worker | rejects empty or whitespace-only text |
+| Message ids never repeat | policy | messages are never deleted, so the rowid sequence never goes backwards |
+| Thread list ordered by last activity | database | index on `mcp_threads.v2` |
+
+The first two are guarantees: a direct write through Rack cannot break them. The rest are application behaviour, and a direct write through Rack can break them.
 
 ## 9. Timestamps and ordering
 
@@ -197,13 +142,9 @@ Index names follow the Rack convention `idx_<table>_<column>`.
 - `v2` is written by the application. On `mcp_threads` it means last activity and is set whenever a message is added.
 - Message order is defined by `id`. Timestamps are for display only and never used for ordering.
 
-## 10. Migrations
+## 10. Schema changes
 
-- Migration files live in `mcpserver/migrations/`, named `NNNN_description.sql`, starting at `0001_init.sql`.
-- Applied with `wrangler d1 migrations apply <database> --remote`.
-- Migrations are forward-only. An applied migration is never edited; a mistake is fixed with a new migration.
-- The tables are created with explicit `CREATE TABLE` statements, not with Rack's `create_table`, because that call cannot declare the constraints above.
-- Rack tooling can still read and write these tables, since the column layout matches its standard. In production the Worker is the only writer.
+There are no migration files. The Rack service is the only path for creating or changing this database's schema. A change is applied by the owner, then recorded here, and in `requirements.md` if it changes an invariant. Because there is no version history, the document and the database must be updated together.
 
 ## 11. Query rules
 
