@@ -31,7 +31,7 @@ The server does not call an AI model. It only receives, stores, and returns mess
 - Runtime: Cloudflare Workers.
 - Database: Cloudflare D1 (SQLite).
 - MCP transport: stateless Streamable HTTP.
-- The server exposes one MCP endpoint for AI clients and HTTP REST endpoints for the Dashboard.
+- The server exposes one MCP endpoint for AI clients and one DA protocol endpoint (POST /api) for the Dashboard.
 - Both interfaces use the same Worker code, database, and conversation records.
 - Secrets and credentials are configured as Worker secrets/environment bindings, never committed to source control.
 - All external communication uses HTTPS.
@@ -52,7 +52,7 @@ The server has two independent API credentials:
 
 ### 4.2 Human API token
 
-- Used by the Dashboard backend when calling the REST API.
+- Used by the Dashboard backend when calling the Human API.
 - Supplied as a Bearer token in the HTTP Authorization header.
 - Stored as a server-side secret (for example, `HUMAN_API_TOKEN`).
 - Grants access only to the Human API operations listed in Section 6.
@@ -206,7 +206,7 @@ The MCP Server is ready for its first release when:
 2. It stores threads and messages persistently in D1.
 3. The AI API and Human API require different valid tokens.
 4. An AI token cannot perform Human API operations, and a Human token cannot perform AI operations.
-5. An authorized Dashboard backend can create, list, search, and switch threads.
+5. An authorized Dashboard backend can create, list, and switch threads.
 6. An authorized Dashboard backend can post human messages and read conversation history.
 7. An authorized MCP client can retrieve the latest message and paginated history from the active thread.
 8. An authorized MCP client can post an AI reply to the active thread.
@@ -222,7 +222,7 @@ The MCP Server is ready for its first release when:
 1. Confirm this requirements document and the API permission boundaries.
 2. Apply the schema defined in `database.md` through the Rack service.
 3. Implement shared database and validation logic.
-4. Implement the Human REST API.
+4. Implement the Human API actions: create_thread, list_threads, get_thread, get_active_thread, switch_active_thread, get_messages, post_human_message.
 5. Implement the authenticated MCP endpoint and its three tools.
 6. Test authentication separation, thread behavior, message ordering, pagination, and error cases.
 7. Deploy to Cloudflare Workers and verify both interfaces against the same D1 data.
