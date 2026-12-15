@@ -357,7 +357,7 @@ Error payloads use the same shape as `rack.md`:
 | Operation | AI API (`AI_API_TOKEN`) | Human API (`HUMAN_API_TOKEN`) |
 |---|---|---|
 | Read the active thread's newest message | yes | yes |
-| Read the active thread's history | yes | yes |
+| Read a thread's history | active thread only | any thread |
 | Post as `ai` | yes | no |
 | Post as `human` | no | yes |
 | Create a thread | no | yes |
