@@ -59,6 +59,10 @@ Each AI player and the Manager has a unique client secret.
 
 The client provides its secret using the HTTP Authorization Bearer header.
 
+The server authenticates each request using the provided client secret and determines the caller's identity from that secret.
+
+The server must not trust any player ID or Manager identity provided in the request body for authentication or authorization.
+
 ---
 
 ## 3. Game World
@@ -227,6 +231,8 @@ In either case, the upgrade fails as an invalid action:
 - A failed upgrade does not cause the player to die.
 
 When an upgrade succeeds, normal action-slot, energy, and end-of-stage death rules apply.
+
+The upgrade cost is checked against the player's current energy at the time the Upgrade action is resolved.
 
 ---
 
