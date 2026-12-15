@@ -84,10 +84,13 @@ The MCP server exposes exactly these three tools in the initial version:
 Reads the newest message in the active thread.
 
 - No thread key is required or exposed to the AI client.
-- Returns the message ID, role, content, and creation time.
 - The role is either `human` or `ai`.
-- If the active thread has no messages, return an explicit empty result.
 - The AI uses the role to determine whether a human message needs a response.
+- Return the result as an object with a single `message` field:
+
+  ```json
+  {"message": {"id": 42, "role": "human", "content": "...", "created_at": "..."}}
+  ```
 
 ### 5.2 `get_message_history`
 
