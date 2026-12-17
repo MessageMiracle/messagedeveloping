@@ -146,6 +146,22 @@ The Dashboard must not call an AI provider directly to generate a reply. AI clie
 - The Dashboard may use polling or another simple synchronization approach, provided it does not change the MCP Server's data or permission model.
 - Avoid aggressive polling that creates unnecessary requests.
 
+### 5.7 Translate an AI message
+
+The Dashboard provides a translation action on AI messages only.
+
+- Each AI message offers a translate action. Human messages do not.
+- Translation is performed server-side by the Dashboard backend. The browser must not call the translation provider directly.
+- The Dashboard sends message text to the translation service over HTTPS and sends no credentials, session cookies, tokens, or account identifiers with it.
+- The initial version translates English to Simplified Chinese. The language pair is fixed; no language picker is required.
+- The result is displayed in a separate, visually distinct element beside the original message, labelled as a translation. It must not be mistaken for a conversation message.
+- Translated text is never written back to the MCP Server, never stored as a message, and never visible to AI clients.
+- Show a pending state while translating and a clear error state when the provider fails, including rate limiting. The owner can retry.
+- Do not report success unless the provider returned a translation. Never present an empty or partial translation as success.
+- Cap the input length and split longer text into chunks. Never send unlimited text to the provider.
+- Preserve markdown code spans, code blocks, and URLs instead of translating them.
+- The translation provider is an implementation detail and must be replaceable without changing these requirements.
+
 ## 6. Human API Integration
 
 The MCP Server's Human REST API is the only source of conversation data and the only interface the Dashboard uses to modify it.
