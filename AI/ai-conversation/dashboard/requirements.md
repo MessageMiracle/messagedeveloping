@@ -112,10 +112,17 @@ Each message should display:
 - Message content.
 - Whether it was sent by the human or AI.
 - A timestamp, if supplied by the API.
+- A copy action for the message content.
 
 The interface should visually distinguish human messages from AI messages.
 
 Preserve message content as stored. Render content safely: do not interpret untrusted message content as executable HTML or script.
+
+Copying a message:
+- Every message offers a copy action that copies the content exactly as stored, not the rendered HTML.
+- The action reports success or failure to the owner.
+- Copying is performed in the browser. It does not call the MCP Server and does not modify the conversation.
+- The action must be keyboard operable and carry an accessible label.
 
 The Dashboard should support loading older messages using the MCP Server's history pagination behavior. It must not assume that one response contains the entire conversation.
 
