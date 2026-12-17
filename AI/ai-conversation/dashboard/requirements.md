@@ -29,6 +29,7 @@ The Dashboard is separate from the MCP Server. It provides the user interface an
 - The Dashboard is a separate application from the MCP Server.
 - The MCP Server is deployed as a Cloudflare Worker and uses Cloudflare D1 for conversation data.
 - The Dashboard communicates with the MCP Server through its Human REST API.
+- The Dashboard may call an external translation service for display purposes only (see 5.7). That service is not part of the conversation system and is not a source of conversation data.
 - The Dashboard may use its own hosting and implementation technology, provided it respects these requirements and the security boundaries.
 - The Dashboard must not directly access the MCP Server's D1 database.
 - Keep deployment configuration and secrets outside source code.
