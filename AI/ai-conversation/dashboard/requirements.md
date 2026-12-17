@@ -218,6 +218,7 @@ The exact visual design is intentionally left open for implementation.
 - The Dashboard may store only the information required for its own authentication/session and application operation.
 - Do not persist a local message history as an alternative source of truth.
 - Any temporary cache must be disposable and refreshable from the MCP Server.
+- Translations are derived display data. They must not be persisted in Dashboard storage, in browser storage, or in the MCP Server, and must not be stored by any cache.
 
 ## 9. Security Requirements
 
