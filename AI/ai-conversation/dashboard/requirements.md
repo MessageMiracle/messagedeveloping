@@ -89,7 +89,7 @@ For each thread, show useful information returned by the API, such as:
 
 The Dashboard should provide a way to select a thread and make it active.
 
-Do not create a separate local copy of the thread list as an independent source of truth. The Dashboard may keep temporary UI state or cache data for presentation, but it must reconcile with the MCP Server.
+Do not create a separate local copy of the thread list as an independent source of truth. The Dashboard may keep temporary UI state or cache data for presentation, but it must reconcile with the MCP Server. Translations are not cacheable (see 8).
 
 ### 5.2 Create a thread
 
