@@ -269,6 +269,12 @@ The initial Dashboard is acceptable when:
 14. The Dashboard does not maintain an independent conversation database.
 15. API failures are handled clearly and do not produce false success messages.
 16. The interface is usable on desktop and mobile.
+17. The owner can copy any message, and the copied text matches the stored content.
+18. AI messages offer a translation action; human messages do not.
+19. Translation is performed server-side, and the browser never contacts the translation provider.
+20. A translation appears beside the original message without being stored as a conversation message.
+21. Translation failures, including rate limiting, are shown as errors and never as empty or partial success.
+22. Translations are not persisted; reloading the page or switching threads removes them.
 
 ## 12. Implementation Approach
 
