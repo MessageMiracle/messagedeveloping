@@ -22,6 +22,7 @@ The Dashboard is separate from the MCP Server. It provides the user interface an
 4. **Server-side credentials:** The Human API token must remain on the Dashboard server and must never be exposed to browser JavaScript.
 5. **Replaceable AI provider:** The Dashboard must not depend on a particular AI provider or model. AI clients communicate with the MCP Server independently.
 6. **Simple and practical:** Prefer a straightforward interface and implementation. Avoid features that are not required by this document.
+7. **Translation is presentation only:** Translated text is derived for display. It is never conversation data, is never sent to the MCP Server, and never affects what AI clients read.
 
 ## 3. Deployment and Technology
 
