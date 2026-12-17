@@ -161,6 +161,7 @@ The Dashboard provides a translation action on AI messages only.
 - Cap the input length and split longer text into chunks. Never send unlimited text to the provider.
 - Preserve markdown code spans, code blocks, and URLs instead of translating them.
 - The translation provider is an implementation detail and must be replaceable without changing these requirements.
+- Translations are not cached or persisted anywhere. They exist only in the current page and disappear when the page is reloaded, when another thread is opened, or when the Dashboard is closed.
 
 ## 6. Human API Integration
 
