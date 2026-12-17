@@ -293,7 +293,10 @@ Implement in small, verifiable steps:
 7. Implement conversation history and pagination.
 8. Implement sending human messages and refreshing for AI replies.
 9. Add loading, empty, error, and responsive UI states.
-10. Test the full flow with the deployed or local MCP Server.
-11. Verify the security and acceptance criteria before declaring completion.
+10. Add per-message copy of message content.
+11. Add server-side translation for AI messages, with pending, error, and retry states.
+12. Test the full flow with the deployed or local MCP Server.
+13. Verify the security and acceptance criteria before declaring completion.
 
 Do not claim an integration or acceptance criterion is complete unless it has been tested and verified.
+
