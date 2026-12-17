@@ -10,6 +10,8 @@ It allows the owner to:
 - Select the active thread.
 - Send human messages.
 - Read conversation history, including AI replies.
+- Copy the content of a message.
+- Translate AI replies for reading.
 - See which thread is currently active.
 
 The Dashboard is separate from the MCP Server. It provides the user interface and owner authentication, while the MCP Server remains the source of truth for threads and messages.
