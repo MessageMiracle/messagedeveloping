@@ -247,6 +247,8 @@ The initial Dashboard does not include:
 
 These items can be discussed later, but should not be implemented as part of the initial scope without the owner's approval.
 
+Exception: machine translation of AI messages for display (see 5.7) is approved. It is a translation service used as a display aid, not an LLM or AI provider, and it must not be used to generate, modify, or answer messages. Automatic translation, translation of human messages, and language settings beyond the fixed English to Simplified Chinese pair remain out of scope.
+
 ## 11. Acceptance Criteria
 
 The initial Dashboard is acceptable when:
