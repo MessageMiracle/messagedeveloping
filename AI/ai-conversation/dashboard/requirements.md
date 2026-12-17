@@ -225,10 +225,12 @@ The exact visual design is intentionally left open for implementation.
 - Keep the Human API token server-side.
 - Never expose secrets in client bundles, HTML, URLs, logs, or error messages.
 - Treat all message content and API responses as untrusted input.
+- Treat the translation provider's response as untrusted input and render it safely.
 - Prevent cross-site scripting by safely rendering message content.
 - Protect state-changing requests against CSRF and validate request origins where appropriate.
 - Restrict redirects to safe local destinations.
 - Use HTTPS for production communication with the MCP Server.
+- Outbound translation requests carry message text only, never credentials, cookies, or account identifiers.
 - Avoid logging passwords, tokens, session cookies, or full sensitive request headers.
 - Do not weaken the MCP Server's authentication or permission boundaries for convenience.
 
