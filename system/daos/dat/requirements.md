@@ -85,6 +85,9 @@ DAT should support the terminal features needed by common command-line applicati
 - Scrolling.
 - Alternate screen buffer.
 - Insert and delete characters and lines.
+- Cursor appearance that reflects keyboard focus: the configured cursor style
+  while focused, and a hollow outline while unfocused. The character under the
+  cursor must remain visible.
 
 ### Text and Unicode
 - UTF-8 decoding.
@@ -108,6 +111,29 @@ DAT should support the terminal features needed by common command-line applicati
 - Focus reporting.
 
 DAT must provide an appropriate `TERM` value and corresponding terminfo compatibility.
+
+### Keyboard Input
+- By default, Backspace should send DEL (`0x7f`) to the PTY. DAT should not
+  delete screen cells itself; the foreground application performs line editing.
+- DAT should implement key repeat on the client side. Wayland compositors do
+  not send repeated pressed events for a key that is already held.
+- DAT should read the repeat delay and rate from `wl_keyboard.repeat_info` and
+  use the compositor's settings instead of hardcoded timing. The rate is in
+  characters per second and the delay is in milliseconds.
+- Holding a repeatable non-modifier key should repeat that key at the
+  compositor's rate after the compositor's delay. This includes Backspace,
+  printable keys, and navigation or editing keys. Holding Backspace should
+  therefore delete repeatedly in line-editing applications.
+- DAT should use xkbcommon to determine whether a key is repeatable. Modifier
+  keys and other non-repeatable keys must not generate repeat events.
+- If the compositor reports a repeat rate of zero, DAT should not repeat.
+- Releasing the repeat target should stop repeat immediately.
+- Losing keyboard focus should cancel repeat, even if the release event is
+  lost.
+- When a new repeatable key is pressed while another is held, the new key
+  should become the repeat target. Releasing it should stop repeat; repeat
+  should not resume for an older key that is still held.
+- Key repeat must not block the Wayland event loop.
 
 ## 6. Rendering and Performance
 
@@ -141,7 +167,7 @@ DAT should support basic configuration for:
 - Font size.
 - Foreground and background colors.
 - Color palette.
-- Cursor appearance.
+- Cursor appearance: style (block, underline, or bar) and color.
 - Window dimensions.
 - Scrollback size.
 - Default shell.
