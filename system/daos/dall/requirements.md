@@ -240,27 +240,51 @@ The implementation follows POSIX shell behaviour wherever practical.
 
 ## 8. Native Scripting
 
-DALL must support executing scripts using its native interpreter.
+DALL must execute scripts with its native interpreter. The language is defined in §7; this section covers what is specific to running scripts.
 
-Scripts should use familiar shell syntax and should be easy to understand for users already familiar with POSIX shell or Bash.
+### Script files
 
-Initial scripting requirements:
+- A script is read from a file path given on the command line, from standard input when standard input is not a terminal, or from a command string supplied using `-c`.
+- A leading `#!` line is a comment to the native interpreter. Interpreter selection is described in §10.
+- Scripts are parsed in full before execution, as described in §7.
+- A script that cannot be read, or that contains a syntax error, must fail with a clear message and a non-zero status before any command runs.
 
-- Script files and comments.
-- Variables and variable assignment.
-- Environment variables.
-- Positional parameters.
-- Script arguments.
-- Conditional statements (`if`, `then`, `else`, `elif`, `fi`).
-- Loops (`for`, `while`, `until`).
-- Shell functions.
-- Command substitution.
-- Exit statuses.
-- Basic error handling.
-- Quoting and escaping.
-- Pipes and redirections.
+### Positional parameters
 
-DALL should prioritize common scripting patterns and practical compatibility over implementing every feature of existing shells.
+- `$0` is the script name, `$1`–`$9` are the first nine arguments, and `shift` moves them.
+- `"$@"` expands to the individual arguments; `"$*"` joins them with the first `IFS` character.
+- `$#` is the argument count.
+- Function calls temporarily replace the positional parameters with the function's arguments. The previous positional parameters are restored when the function returns.
+
+### Functions
+
+- Functions are defined in POSIX form and are called like commands.
+- `local` creates variables scoped to the function.
+- `return` exits the function with an optional status, which becomes the function's status.
+- Inside a function, the positional parameters are the function's arguments, not the script's.
+- Positional parameters are restored when a function returns, including after nested function calls.
+- Recursion is permitted.
+
+### Error handling
+
+- The exit status of the last command is available as `$?`.
+- `trap` handles signals and the `EXIT` condition.
+- `set -e` causes the shell to exit when a command fails, following the documented POSIX rules and exceptions.
+- Without `set -e`, a failing command does not stop the script; the script decides through explicit status checks.
+- Shell-level failures — syntax errors, unreadable files, failed redirections, failed `cd` — must produce a message on standard error and a non-zero status. Unless `set -e` or another explicit control-flow rule applies, these failures do not automatically terminate the script.
+
+### Variables and environment
+
+- Variables assigned in a script are shell variables unless exported.
+- The inherited environment is available as shell variables.
+- `export` and `unset` behave as described in §6.
+- Command substitution strips trailing newlines from the result.
+
+### Quoting
+
+Quoting, escaping, and expansion follow §7 exactly. Scripts and interactive input share one grammar and must not diverge.
+
+DALL prioritises common scripting patterns and practical compatibility over implementing every feature of existing shells.
 
 ## 9. Bash and POSIX Compatibility
 
