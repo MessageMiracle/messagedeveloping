@@ -60,7 +60,6 @@ Requirements:
 - Display useful error messages that identify the failing construct without unnecessarily exposing environment contents.
 - Return appropriate exit statuses. External commands should preserve their exit statuses, while built-ins and shell operations should follow appropriate shell conventions.
 
-
 ## 5. Command Execution
 
 DALL must support:
@@ -70,32 +69,86 @@ DALL must support:
 - Absolute and relative executable paths.
 - Arguments containing spaces and special characters.
 - Single and double quoted arguments.
-- Environment variable expansion.
-- Command exit-status handling.
+- Environment variable expansion, with word splitting applied to unquoted expansions only.
+- Pathname expansion (globbing), including `*`, `?`, and bracket expressions.
+- Command exit-status handling, following the conventions below.
 - Execution of common Linux command-line utilities.
 
-External commands should execute as independent processes.
+External commands must execute as independent processes.
 
-DALL must not unnecessarily reimplement existing Linux utilities. Commands such as `ls`, `mkdir`, `cat`, and `grep` should normally be executed as external programs.
+DALL must not unnecessarily reimplement existing Linux utilities. Commands such as `ls`, `mkdir`, `cat`, and `grep` must normally be executed as external programs.
+
+### Exit status conventions
+
+- A command that completes normally returns its own exit status.
+- A command that cannot be found returns `127`.
+- A command that is found but cannot be executed returns `126`.
+- A command terminated by signal *n* is reported with status `128 + n`.
+- A syntax error returns `2`.
+- The shell's own exit status is that of the last command executed, or the value passed to `exit`.
+
+### Execution fallback
+
+If executing a file fails with `ENOEXEC`, DALL interprets that file as a shell script, provided it is suitable text input.
+
+Permission errors and missing files never trigger this fallback. Binary files must never be interpreted as scripts. An empty text file is a valid empty script. DALL must protect against recursive interpreter fallback.
 
 ## 6. Built-in Commands
 
 DALL must implement commonly used shell built-ins natively.
 
-Initial built-in commands:
+### Shell state and environment
 
-- `cd` — Change the current working directory.
+- `cd` — Change the current working directory. With no argument, change to `HOME`. `cd -` returns to `OLDPWD`.
 - `pwd` — Display the current working directory.
+- `export` — Set or export environment variables. With no arguments, list exported variables.
+- `unset` — Remove variables or functions.
+- `set` — Set or unset shell options and positional parameters.
+- `umask` — Set the file creation mask.
+- `exec` — Replace the shell process with another program, or apply redirections without running a command.
+- `command` — Execute a command while bypassing shell function lookup. Built-ins may still be executed.
+
+### Input, output, and control
+
 - `echo` — Display text.
-- `exit` — Exit the shell.
-- `export` — Set or export environment variables.
-- `unset` — Remove environment variables.
+- `read` — Read a line from standard input into variables.
+- `exit` — Exit the shell with an optional status.
+- `return` — Return from a function or sourced file.
+- `shift` — Shift positional parameters.
+- `local` — Declare variables local to a function. This is a supported Bash convenience.
+- `trap` — Set signal and exit handlers.
+- `.` and `source` — Execute commands from a file in the current shell environment. `source` is provided as a Bash-compatible alias for `.`.
+- `eval` — Parse and execute arguments as shell code.
+
+### History, aliases, and help
+
 - `alias` — Define command aliases.
-- `history` — Display command history.
-- `type` — Identify how a command will be interpreted.
+- `history` — Display the current session's command history.
+- `type` — Identify how a command will be interpreted: alias, function, built-in, or external.
 - `help` — Display shell help.
 
+### Command resolution
+
+Command resolution follows this order:
+
+1. Alias expansion during command parsing.
+2. Shell function lookup.
+3. Built-in command lookup.
+4. External executable lookup through `PATH`.
+
+Reserved words are handled by the shell parser rather than ordinary command lookup.
+
+### Execution behaviour
+
 Built-ins that modify shell state must execute inside the DALL process rather than in a separate child process.
+
+Each element of a pipeline executes in a subshell environment. State changes inside a pipeline do not affect the parent shell.
+
+`test`, `[`, and `printf` may be provided by external programs and do not need to be implemented natively.
+
+### Out of scope for v1
+
+Full interactive job control is deferred to a later version. This includes `jobs`, `fg`, and `bg`. Background process management and job-control-specific built-ins will be considered separately.
 
 ## 7. Shell Language and Syntax
 
