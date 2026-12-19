@@ -56,7 +56,8 @@ Requirements:
 - Support native built-in commands.
 - Maintain the current working directory.
 - Support in-memory command history for the current session only. DALL does not read or write a history file, does not support `HISTFILE`, and does not perform `!` history expansion.
-- Support Emacs-style command-line editing, including cursor and word movement, deletion, and `Ctrl-R` incremental search over the current session's history. vi editing mode and tab completion are not provided in v1.
+- Support Emacs-style command-line editing, including cursor and word movement, deletion, and `Ctrl-R` incremental search over the current session's history. vi editing mode is not provided in v1.
+- Support `Tab` completion from the names in the current directory, as described under Tab completion below.
 - Keep line editing multibyte-safe: never split a valid UTF-8 character, and never crash on an invalid byte sequence.
 - When standard input is not a terminal, run non-interactively: no prompt or line editing; commands are read from standard input and executed.
 - Handle keyboard interrupts and terminal signals correctly. In interactive mode, `SIGINT` aborts the current input line or the running foreground command and returns to the prompt without terminating the shell.
