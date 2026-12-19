@@ -876,6 +876,8 @@ The initial implementation is successful when:
 25. Invalid UTF-8 input never crashes the shell.
 26. A long test session leaves no leaked file descriptors or unreaped child processes.
 27. Benchmarks for startup, parsing, execution, pipelines, and memory usage are recorded with hardware and toolchain information.
+28. DALL runs an interactive session inside DAT with line editing, window resizing,
+    and foreground applications working correctly.
 
 ## 22. Glossary
 
