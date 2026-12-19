@@ -176,9 +176,9 @@ DAT should support basic configuration for:
 ### Default Appearance
 - Default background color: `#161616`.
 - Background color must be customizable.
+- Users should be able to choose pure black, other dark shades, or their preferred color.
 - Default cursor style: block.
 - Default cursor color: `#e5e5e5`.
-- Users should be able to choose pure black, other dark shades, or their preferred color.
 
 ### Cursor Appearance
 - Cursor styles: block, underline, and bar.
@@ -188,7 +188,7 @@ DAT should support basic configuration for:
   outline around the cursor cell instead of the configured style. The
   character under the cursor must remain visible.
 - A block cursor should keep the character under it readable by drawing the
-  character in the default background color.
+  character in the terminal's default background color.
 - Bar and underline cursors should leave the character under the cursor
   readable.
 - Cursor style and color must be configurable.
