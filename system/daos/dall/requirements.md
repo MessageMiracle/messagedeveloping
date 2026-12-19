@@ -126,6 +126,7 @@ DALL must implement commonly used shell built-ins natively.
 - `history` — Display the current session's command history.
 - `type` — Identify how a command will be interpreted: alias, function, built-in, or external.
 - `help` — Display shell help.
+- `wait` — Wait for background processes and collect their exit statuses.
 
 ### Command resolution
 
@@ -141,6 +142,10 @@ Reserved words are handled by the shell parser rather than ordinary command look
 ### Execution behaviour
 
 Built-ins that modify shell state must execute inside the DALL process rather than in a separate child process.
+
+### Out of scope for v1
+
+Interactive job control is deferred: `jobs`, `fg`, `bg`, `Ctrl-Z` suspension, and stopped-job management. Background execution, `$!`, `wait`, and child reaping remain in scope.
 
 Each element of a pipeline executes in a subshell environment. State changes inside a pipeline do not affect the parent shell.
 
@@ -383,7 +388,7 @@ Arguments specified after the interpreter name on the shebang line must be passe
 
 ## 11. Process Management
 
-DALL must support basic process management for external commands, pipelines, and background execution.
+DALL must support basic process management.
 
 ### Process creation and reaping
 
@@ -391,16 +396,14 @@ DALL must support basic process management for external commands, pipelines, and
 - Wait for foreground processes to complete before continuing.
 - Retrieve and preserve exit statuses, following the conventions in §5.
 - Reap every child process and avoid zombie processes, including children started in the background.
-- Handle interrupted system calls (`EINTR`) appropriately, retrying operations when necessary.
-- Track child processes sufficiently to collect their exit statuses, including when they finish asynchronously.
+- Handle interrupted system calls (`EINTR`) appropriately.
 
 ### Pipelines
 
 - Connect pipeline stages using pipes.
 - Start all pipeline stages before waiting for them, so they can execute concurrently.
-- Close unused pipe descriptors in each process so that data flows correctly and end-of-file is delivered when appropriate.
+- Close unused pipe descriptors in each process.
 - The exit status of a pipeline is the status of its last stage.
-- Treat a pipeline as one process group when managing its foreground or background execution.
 
 ### Background processes
 
@@ -408,27 +411,25 @@ DALL must support basic process management for external commands, pipelines, and
 - Record the process ID of the most recent background command in `$!`.
 - Provide the `wait` built-in to wait for background processes and collect their exit statuses.
 - Report background process completion when running interactively.
-- Background commands must not read from the terminal through standard input by default. Unless explicitly redirected, their standard input must behave as if connected to `/dev/null`.
-- Reap completed background processes even when the user does not explicitly call `wait`.
+- Background commands must not read from the terminal through standard input by default.
 
 ### Foreground process groups
 
-- Place each foreground job in its own process group. All stages of a foreground pipeline belong to the same group.
+- Place each foreground job in its own process group.
 - Give the foreground process group control of the terminal before execution.
-- Return terminal control to DALL when the foreground job finishes, is interrupted, stops, or fails to start.
-- Restore the terminal state after foreground execution, including when a process is interrupted or terminates due to an error.
-- Ensure terminal-generated signals, such as `SIGINT`, reach the foreground process group rather than terminating DALL itself.
-- If a foreground process stops, report this and return control to the user. Keep enough information to track the stopped process, but do not provide commands to resume or manage it in v1.
+- Return terminal control to DALL when the foreground job finishes, is interrupted, or fails to start.
+- Restore terminal state after foreground execution.
+- Ensure terminal-generated signals, such as `SIGINT`, reach the foreground process group.
 
 ### Not in v1
 
 Full interactive job control is deferred. This includes:
 
-- `jobs` — List and inspect jobs.
-- `fg` — Bring a background or stopped job to the foreground.
-- `bg` — Resume a stopped job in the background.
-- `Ctrl-Z` — Interactive job suspension.
-- Stopped-job resumption and management.
+- `jobs`
+- `fg`
+- `bg`
+- `Ctrl-Z` suspension
+- Stopped-job management
 
 Basic background execution, `$!`, `wait`, process groups, and child reaping remain in scope.
 
