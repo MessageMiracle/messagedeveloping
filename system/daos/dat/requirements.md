@@ -26,6 +26,7 @@ DAT will be written in C and use CPU-based rendering through Wayland shared memo
 - Keep terminal emulation independent from windowing and rendering.
 - Prioritize correctness, stability, and responsiveness.
 - Prefer native system interfaces and libraries.
+- Use a dark, understated visual style by default.
 
 ## 3. Platform and Technologies
 
@@ -117,6 +118,8 @@ DAT must provide an appropriate `TERM` value and corresponding terminfo compatib
 - Damage-based redraw.
 - Wayland SHM buffers.
 - Efficient buffer lifecycle management.
+- Dark background by default, using `#161616`.
+- Background color must be configurable.
 
 ### Performance
 - Avoid unnecessary redraws.
@@ -143,6 +146,11 @@ DAT should support basic configuration for:
 - Scrollback size.
 - Default shell.
 - Basic keyboard behavior.
+
+### Default Appearance
+- Default background color: `#161616`.
+- Background color must be customizable.
+- Users should be able to choose pure black, other dark shades, or their preferred color.
 
 Configuration format and location can be decided during implementation.
 
@@ -207,6 +215,7 @@ Testing should cover:
 - Malformed escape sequences.
 - Large and continuous output.
 - Memory management and resource cleanup.
+- Default and customized background colors.
 
 DAT should be tested with common applications and shells, including:
 
@@ -265,6 +274,8 @@ The initial implementation is considered successful when:
 19. The application handles errors without crashing.
 20. Resources are released correctly.
 21. The application remains responsive during heavy terminal output.
+22. DAT starts with a `#161616` background by default.
+23. Users can customize the background color.
 
 ## 14. Implementation Approach
 
@@ -283,5 +294,3 @@ Development should proceed incrementally:
 11. Add text selection and clipboard integration.
 12. Improve performance and memory efficiency.
 13. Expand compatibility and testing.
-
-Each stage should remain small, testable, and independently verifiable.
