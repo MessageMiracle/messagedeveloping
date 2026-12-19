@@ -191,7 +191,6 @@ DAT should support basic configuration for:
 - Basic keyboard behavior.
 
 ### Default Shell
-
 - On DAOS the default shell is `dall`.
 - The shell is selected in this order:
   1. The shell configured in DAT's configuration file.
