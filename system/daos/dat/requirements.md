@@ -267,6 +267,16 @@ Testing should cover:
 - Window resizing.
 - Wayland SHM buffer handling.
 - Rendering correctness.
+- Key repeat delay, rate, zero-rate disabling, release, focus-loss
+  cancellation, multi-key repeat-target changes, and event-loop
+  responsiveness.
+- Repeatability filtering for modifier and other non-repeatable keys.
+- Backspace sending DEL and repeated deletion.
+- Selection origin, drag, word and line selection, highlighting, and
+  plain-click clearing.
+- Clipboard copy and paste paths, including the mouse-reporting override.
+- Default and customized cursor styles and colors.
+- Focused and unfocused rendering for block, underline, and bar cursors.
 - Malformed escape sequences.
 - Large and continuous output.
 - Memory management and resource cleanup.
@@ -344,8 +354,10 @@ Development should proceed incrementally:
 6. Implement the terminal screen model.
 7. Implement the VT parser.
 8. Add keyboard input and xkbcommon.
-9. Add terminal colors and text attributes.
-10. Implement scrolling and scrollback.
-11. Add text selection and clipboard integration.
-12. Improve performance and memory efficiency.
-13. Expand compatibility and testing.
+9. Implement client-side key repeat and focus-loss cancellation.
+10. Add terminal colors and text attributes.
+11. Implement focused and unfocused cursor rendering.
+12. Implement scrolling and scrollback.
+13. Add text selection and clipboard integration.
+14. Improve performance and memory efficiency.
+15. Expand compatibility and testing.
