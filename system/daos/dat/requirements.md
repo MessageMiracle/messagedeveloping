@@ -181,6 +181,18 @@ DAT should support basic configuration for:
 - Default shell.
 - Basic keyboard behavior.
 
+### Default shell
+
+- On DAOS the default shell is `dall`.
+- The shell is selected in this order:
+  1. The shell configured in DAT's configuration file.
+  2. The `SHELL` environment variable, when it names an executable file.
+  3. `dall` on DAOS, or `/bin/sh` on other systems.
+- If the selected shell cannot be executed, DAT reports the failure inside the
+  terminal window and does not substitute a different shell.
+- The shell is started with the user's environment and the current working
+  directory.
+
 ### Default Appearance
 - Default background color: `#161616`.
 - Background color must be customizable.
