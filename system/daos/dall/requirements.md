@@ -342,6 +342,8 @@ DALL must execute scripts with its native interpreter. The language is defined i
 - `dall script [argument ...]` — execute the named script.
 - `dall -i` — force interactive mode.
 - `dall -s` — read commands from standard input.
+- `dall --norc` — Do not read any configuration file, including `/etc/dallrc`.
+- `dall --rcfile file` — Read `file` instead of the default user configuration file.
 
 ### Quoting
 
