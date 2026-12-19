@@ -132,14 +132,21 @@ DALL must implement commonly used shell built-ins natively.
 - `type` — Identify how a command will be interpreted: alias, function, built-in, or external.
 - `help` — Display shell help.
 
+### Loops and control flow
+
+- `break` — Exit the innermost enclosing `for`, `while`, or `until` loop. An optional positive integer argument selects an outer loop level.
+- `continue` — Skip the remainder of the current iteration and resume the next iteration of the innermost enclosing loop. An optional positive integer argument selects an outer loop level.
+- `:` — Do nothing and return a successful status.
+
 ### Command resolution
 
 Command resolution follows this order:
 
 1. Alias expansion during command parsing.
-2. Shell function lookup.
-3. Built-in command lookup.
-4. External executable lookup through `PATH`.
+2. Special built-in command lookup.
+3. Shell function lookup.
+4. Regular built-in command lookup.
+5. External executable lookup through `PATH`.
 
 Reserved words are handled by the shell parser rather than ordinary command lookup.
 
