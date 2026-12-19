@@ -203,7 +203,7 @@ DAT should support basic configuration for:
   2. The `SHELL` environment variable, when it names an executable file. A
      `SHELL` value that is set but not executable is ignored, and the next rule
      applies.
-  3. `dall` on DAOS, or `/bin/sh` on other systems.
+  3. `/usr/bin/dall` on DAOS, or `/bin/sh` on other systems.
 - If the selected shell cannot be executed, DAT reports the failure inside the
   terminal window and does not substitute a different shell.
 - The shell is started with the user's environment and the current working
