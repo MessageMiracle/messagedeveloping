@@ -320,6 +320,7 @@ Testing should cover:
 
 DAT should be tested with common applications and shells, including:
 
+- DALL.
 - Bash.
 - Zsh.
 - Fish.
