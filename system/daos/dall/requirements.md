@@ -215,10 +215,11 @@ Assignment, comma, increment, decrement, bitwise, shift, and ternary operators a
 ### Redirection
 
 - Input redirection `<`, output redirection `>`, and append redirection `>>`.
+- Read-write redirection `<>`.
 - Error redirection `2>` and combined redirection `2>&1` and `>&2`.
 - Here-documents `<<` and `<<-`, including quoted delimiters that suppress expansion.
-- File-descriptor duplication and closing using `n>&m` and `n>&-`.
-- Redirections may appear anywhere in a simple command and are applied from left to right.
+- File-descriptor duplication using `n>&m` and `n<&m`, and closing using `n>&-` and `n<&-`.
+- Redirections may appear anywhere in a simple command.
 
 ### Lists, grouping, and operators
 
