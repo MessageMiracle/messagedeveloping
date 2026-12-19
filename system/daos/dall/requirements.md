@@ -604,6 +604,15 @@ DALL must work correctly inside DAT and other compatible terminal emulators.
 - Restore the appropriate signal mask and dispositions in child processes before executing external programs.
 - Signals intended for a foreground job must reach its process group, not an unrelated process group or DALL itself.
 
+### Terminal contract
+
+DALL relies on the terminal emulator for these, and must not require more:
+
+- A POSIX pseudoterminal carrying standard input, output, and error.
+- The window size reported through the PTY, and `SIGWINCH` when it changes.
+- No shell integration sequences. DALL works with the standard terminal
+  interface alone, so DAT and any compatible emulator behave the same.
+
 ### Cleanup and recovery
 
 - Restore terminal settings whenever DALL exits, including during error handling and signal-driven termination.
