@@ -118,7 +118,16 @@ DAT should support the terminal features needed by common command-line applicati
 - Bracketed paste.
 - Focus reporting.
 
-DAT must provide an appropriate `TERM` value and corresponding terminfo compatibility.
+### TERM and terminfo
+
+- DAT sets `TERM` to `dat` for the shell it launches.
+- DAOS ships a `dat` terminfo entry describing the sequences DAT implements in
+  this section. The entry must be installed wherever a DAT session is used,
+  including systems reached over SSH.
+- DAT must not advertise a capability it does not implement. When DAT supports
+  only part of a capability, the terminfo entry must describe the part.
+- Users may override `TERM` in DAT's configuration, for example to
+  `xterm-256color` when connecting to a system that lacks the `dat` entry.
 
 ### Keyboard Input
 - By default, Backspace should send DEL (`0x7f`) to the PTY. DAT should not
