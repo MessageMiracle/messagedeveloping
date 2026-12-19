@@ -150,6 +150,10 @@ Command resolution follows this order:
 
 Reserved words are handled by the shell parser rather than ordinary command lookup.
 
+For v1, DALL treats the following commands as special built-ins: `:`, `.`, `break`, `continue`, `eval`, `exec`, `exit`, `export`, `return`, `set`, `shift`, `trap`, and `unset`.
+
+`source` is a Bash-compatible alias for `.` and follows the same command-resolution rules. All other built-ins listed in this section are regular built-ins.
+
 ### Execution behaviour
 
 Built-ins that modify shell state must execute inside the DALL process rather than in a separate child process.
@@ -185,7 +189,7 @@ Expansions are applied in the following order, as in POSIX:
 
 1. Tilde expansion.
 2. Parameter expansion: `$name`, `${name}`, `${name-word}`, `${name:-word}`, `${name=word}`, `${name:=word}`, `${name?word}`, `${name:?word}`, `${name+word}`, `${name:+word}`, `${name#pattern}`, `${name##pattern}`, `${name%pattern}`, `${name%%pattern}`, `${#name}`, and the special parameters `$?`, `$#`, `$@`, `$*`, `$$`, `$!`, `$0`, and `$1`–`$9`.
-3. Command substitution using `$(...)`.
+3. Command substitution using `$(...)` or legacy backtick substitution using `` `...` ``.
 4. Arithmetic expansion using `$((...))`, as specified below.
 5. Field splitting on `IFS`, applied only to unquoted expansion results.
 6. Pathname expansion, applied only to unquoted expansion results, as described in §5.
@@ -194,6 +198,12 @@ Expansions are applied in the following order, as in POSIX:
 Double quotes suppress field splitting and pathname expansion while permitting parameter, command, and arithmetic expansion. Single quotes suppress all expansion.
 
 `"$@"` expands to separate fields, preserving each positional parameter as a separate field. `"$*"` joins the positional parameters using the first character of `IFS`.
+
+Backtick substitution behaves like `$(...)`, with the following differences:
+
+- Within backtick substitution, a backslash retains its literal meaning except when followed by a backtick, backslash, or dollar sign. In those cases, it escapes the following character.
+- Nested backtick substitutions require escaping the inner backticks.
+- `$(...)` is preferred and supports nesting without this escaping requirement.
 
 ### Arithmetic expansion
 
