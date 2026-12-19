@@ -675,7 +675,9 @@ Unsupported options must produce a clear error rather than being silently ignore
 - Avoid unnecessary process creation.
 - Avoid unnecessary system calls.
 - Avoid unnecessary copies of command strings and expansion results.
-- Handle large inputs and expansion results efficiently without unbounded resource consumption.
+- Memory use must stay proportional to the size of the data being processed. Resources used by
+  a completed command must be released, so a long interactive session does not grow without
+  bound.
 - Assess performance using the benchmarks described in §17 rather than fixed thresholds.
 - Record hardware, compiler, and system information with every benchmark result.
 
