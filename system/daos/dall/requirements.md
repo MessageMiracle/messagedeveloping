@@ -2,28 +2,28 @@
 
 ## 1. Overview
 
-DALL is the native command-line shell for DAOS.
+DALL is the native command-line shell for DAOS, the DA Linux operating system. DAOS uses DAT as its terminal emulator.
 
 DALL aims to provide a lightweight, fast, and practical shell for everyday command execution, interactive use, and scripting.
 
-DALL will use familiar POSIX/Bash-style commands and scripting syntax. It will not introduce a completely new shell language.
+DALL uses familiar POSIX shell syntax and does not introduce a new shell language. POSIX shell behaviour is the foundation of the dialect. Selected Bash conveniences are supported only where they do not conflict with POSIX behaviour.
 
-Instead of implementing every feature of Bash, DALL will natively implement a practical subset of commonly used shell functionality. Advanced Bash-specific functionality can be handled by delegating scripts to Bash.
+Instead of implementing every feature of Bash, DALL natively implements a practical subset of commonly used shell functionality. Advanced Bash-specific functionality is handled by delegating scripts to their requested interpreter.
+
+DALL will eventually provide `/bin/sh` on DAOS. Until POSIX compatibility is reliable, DALL is installed separately and `/bin/sh` remains the system shell.
 
 The primary goals are simplicity, efficiency, reliability, and compatibility with the existing Linux ecosystem.
 
+**Status:** Initial requirements, under revision.
+
 ## 2. Design Principles
 
-- Use familiar POSIX/Bash-style shell syntax.
-- Avoid inventing a new command or scripting language.
-- Implement commonly used functionality natively.
-- Prioritize POSIX shell compatibility.
-- Support selected Bash conveniences where useful.
-- Delegate advanced Bash-specific scripts to Bash.
-- Keep the implementation lightweight and efficient.
-- Avoid unnecessary dependencies.
-- Provide predictable behavior and useful error messages.
-- Never silently change the meaning of a command or script.
+- Treat POSIX shell behaviour as the foundation; add Bash conveniences only where they do not conflict with POSIX behaviour.
+- Keep native interpretation and external interpreter delegation clearly distinct, in behaviour and in documentation.
+- Never silently switch interpreters. Report unsupported syntax as an error.
+- Parse an entire ordinary script before executing it, so static syntax errors are reported before side effects. Parse dynamically supplied code when it is encountered.
+- Support UTF-8 and locale-aware character handling. Never crash on invalid UTF-8.
+- Stay usable without writable persistent storage.
 
 ## 3. Implementation
 
