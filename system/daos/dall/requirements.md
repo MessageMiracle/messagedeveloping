@@ -20,10 +20,14 @@ The primary goals are simplicity, efficiency, reliability, and compatibility wit
 
 - Treat POSIX shell behaviour as the foundation; add Bash conveniences only where they do not conflict with POSIX behaviour.
 - Keep native interpretation and external interpreter delegation clearly distinct, in behaviour and in documentation.
-- Never silently switch interpreters. Report unsupported syntax as an error.
+- Never silently change the meaning of a command or script, and never silently switch interpreters. Report unsupported syntax as an error.
 - Parse an entire ordinary script before executing it, so static syntax errors are reported before side effects. Parse dynamically supplied code when it is encountered.
 - Support UTF-8 and locale-aware character handling. Never crash on invalid UTF-8.
 - Stay usable without writable persistent storage.
+- Implement commonly used shell functionality natively, and delegate only functionality deliberately left out of the native implementation.
+- Keep the implementation lightweight and efficient.
+- Avoid unnecessary dependencies.
+- Provide predictable behaviour and useful error messages.
 
 ## 3. Implementation
 
