@@ -119,6 +119,7 @@ DALL must implement commonly used shell built-ins natively.
 - `trap` — Set signal and exit handlers.
 - `.` and `source` — Execute commands from a file in the current shell environment. `source` is provided as a Bash-compatible alias for `.`.
 - `eval` — Parse and execute arguments as shell code.
+- `wait` — Wait for background processes and collect their exit statuses.
 
 ### History, aliases, and help
 
@@ -126,7 +127,6 @@ DALL must implement commonly used shell built-ins natively.
 - `history` — Display the current session's command history.
 - `type` — Identify how a command will be interpreted: alias, function, built-in, or external.
 - `help` — Display shell help.
-- `wait` — Wait for background processes and collect their exit statuses.
 
 ### Command resolution
 
@@ -143,17 +143,15 @@ Reserved words are handled by the shell parser rather than ordinary command look
 
 Built-ins that modify shell state must execute inside the DALL process rather than in a separate child process.
 
-### Out of scope for v1
-
-Interactive job control is deferred: `jobs`, `fg`, `bg`, `Ctrl-Z` suspension, and stopped-job management. Background execution, `$!`, `wait`, and child reaping remain in scope.
-
 Each element of a pipeline executes in a subshell environment. State changes inside a pipeline do not affect the parent shell.
 
 `test`, `[`, and `printf` may be provided by external programs and do not need to be implemented natively.
 
 ### Out of scope for v1
 
-Full interactive job control is deferred to a later version. This includes `jobs`, `fg`, and `bg`. Background process management and job-control-specific built-ins will be considered separately.
+Interactive job control is deferred: `jobs`, `fg`, `bg`, `Ctrl-Z` suspension, and stopped-job management.
+
+Background execution, `$!`, `wait`, and child reaping remain in scope.
 
 ## 7. Shell Language and Syntax
 
