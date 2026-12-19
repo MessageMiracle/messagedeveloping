@@ -740,7 +740,7 @@ Tests must cover:
 - Background processes and pipelines that terminate normally or receive signals.
 - Differential testing against a reference POSIX shell wherever practical.
 
-For differential testing, compare output, exit status, and observable behaviour for scripts that use features supported by both shells. Differences must be investigated and documented. Differences caused by intentionally unsupported features or documented implementation choices are not automatically failures.
+For differential testing, compare output, exit status, and observable behaviour for scripts that use features supported by both shells. Differences must be investigated and documented. Differences caused by intentionally unsupported features or documented implementation choices are not automatically failures. Documented deviations, including non-recursive arithmetic operands and out-of-range arithmetic being an error, are expected differences.
 
 Interactive behaviour must be tested using a pseudo-terminal (PTY), not only through ordinary input and output redirection.
 
