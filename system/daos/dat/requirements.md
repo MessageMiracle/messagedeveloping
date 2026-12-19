@@ -203,9 +203,23 @@ DAT should support:
 
 - Scrollback history.
 - Configurable scrollback capacity.
-- Text selection with the mouse.
-- Copying selected text.
-- Pasting clipboard content.
+- Text selection with the left mouse button.
+- A drag selection should begin at the cell where the button is pressed and
+  extend to the cell under the pointer.
+- Selected cells should be highlighted by reversing their foreground and
+  background colors.
+- Double-click should select a word; triple-click should select a line.
+- Releasing the button after a drag, double-click, or triple-click should copy
+  the selection to the Wayland clipboard. A plain click without a drag should
+  clear the selection.
+- Holding `Shift` while pressing and dragging should select text even when the
+  running application has enabled mouse reporting.
+- `Ctrl+Shift+C` should copy the current selection.
+- `Ctrl+Shift+V`, `Shift+Insert`, and middle-click should paste clipboard
+  content. Middle-click paste should work when mouse reporting is off, or with
+  `Shift` when mouse reporting is on.
+- Multi-line selections should be joined with newlines, and trailing blank
+  cells should be removed from each line.
 - Wayland clipboard integration.
 
 Scrollback should use memory efficiently and avoid unnecessary copies.
