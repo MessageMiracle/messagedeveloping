@@ -386,6 +386,9 @@ The initial implementation is considered successful when:
     are held, only the most recently pressed repeatable key repeats.
 26. The cursor uses the configured style and color while focused and a hollow
     outline while unfocused.
+27. Resizing the window updates the PTY window size and sends `SIGWINCH` to the
+    shell's foreground process group.
+28. The `dat` terminfo entry describes the capabilities DAT implements.
 
 ## 14. Implementation Approach
 
