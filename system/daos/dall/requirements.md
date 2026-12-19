@@ -175,12 +175,38 @@ Expansions are applied in the following order, as in POSIX:
 1. Tilde expansion.
 2. Parameter expansion: `$name`, `${name}`, `${name-word}`, `${name:-word}`, `${name=word}`, `${name:=word}`, `${name?word}`, `${name:?word}`, `${name+word}`, `${name:+word}`, `${name#pattern}`, `${name##pattern}`, `${name%pattern}`, `${name%%pattern}`, `${#name}`, and the special parameters `$?`, `$#`, `$@`, `$*`, `$$`, `$!`, `$0`, and `$1`–`$9`.
 3. Command substitution using `$(...)`.
-4. Arithmetic expansion using `$((...))`.
+4. Arithmetic expansion using `$((...))`, as specified below.
 5. Field splitting on `IFS`, applied only to unquoted expansion results.
 6. Pathname expansion, applied only to unquoted expansion results, as described in §5.
 7. Quote removal.
 
-Double quotes suppress field splitting and pathname expansion while permitting parameter, command, and arithmetic expansion. Single quotes suppress all expansion. `"$@"` expands to separate fields, preserving each positional parameter as a separate field. `"$*"` joins the positional parameters using the first character of `IFS`.
+Double quotes suppress field splitting and pathname expansion while permitting parameter, command, and arithmetic expansion. Single quotes suppress all expansion.
+
+`"$@"` expands to separate fields, preserving each positional parameter as a separate field. `"$*"` joins the positional parameters using the first character of `IFS`.
+
+### Arithmetic expansion
+
+`$((expression))` evaluates an integer expression and replaces it with its decimal result.
+
+Supported operators, in decreasing precedence:
+
+1. Unary `+`, `-`, and `!`.
+2. `*`, `/`, and `%`.
+3. `+` and `-`.
+4. `<`, `<=`, `>`, and `>=`.
+5. `==` and `!=`.
+6. `&&`.
+7. `||`.
+
+Operators at the same precedence level are evaluated from left to right. Parentheses group subexpressions. The logical operators `&&` and `||` use short-circuit evaluation.
+
+Operands may be signed decimal integers, octal integers with a leading `0`, hexadecimal integers with a leading `0x` or `0X`, or variable names. Variable values must contain a valid integer literal; they are not recursively evaluated as expressions.
+
+An unset or empty variable evaluates to `0`. A variable containing an invalid integer value is an error.
+
+Arithmetic uses signed 64-bit integers. Values outside the supported range, division or remainder by zero, and invalid expressions are errors. These errors must not crash the shell.
+
+Assignment, comma, increment, decrement, bitwise, shift, and ternary operators are not supported and must produce a clear error.
 
 ### Redirection
 
