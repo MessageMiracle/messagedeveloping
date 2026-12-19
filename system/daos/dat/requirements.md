@@ -410,12 +410,3 @@ Development should proceed incrementally:
 13. Add text selection and clipboard integration.
 14. Improve performance and memory efficiency.
 15. Expand compatibility and testing.
-
-### Terminal contract
-
-DALL relies on the terminal emulator for these, and must not require more:
-
-- A POSIX pseudoterminal carrying standard input, output, and error.
-- The window size reported through the PTY, and `SIGWINCH` when it changes.
-- No shell integration sequences. DALL works with the standard terminal
-  interface alone, so DAT and any compatible emulator behave the same.
