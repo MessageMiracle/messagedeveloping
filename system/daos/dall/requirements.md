@@ -124,6 +124,7 @@ DALL must implement commonly used shell built-ins natively.
 - `.` and `source` — Execute commands from a file in the current shell environment. `source` is provided as a Bash-compatible alias for `.`.
 - `eval` — Parse and execute arguments as shell code.
 - `wait` — Wait for background processes and collect their exit statuses.
+- `getopts` — Parse positional parameters as options, maintaining `OPTIND` and `OPTARG`.
 
 ### History, aliases, and help
 
