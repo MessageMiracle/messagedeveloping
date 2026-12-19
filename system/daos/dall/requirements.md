@@ -603,15 +603,28 @@ Unsupported options must produce a clear error rather than being silently ignore
 
 ## 16. Performance and Reliability
 
+### Performance
+
 - Keep startup time low.
 - Minimize memory usage.
 - Avoid unnecessary process creation.
 - Avoid unnecessary system calls.
-- Handle invalid input without crashing.
-- Handle failed command execution gracefully.
+- Avoid unnecessary copies of command strings and expansion results.
+- Handle large inputs and expansion results efficiently without unbounded resource consumption.
+- Assess performance using the benchmarks described in §17 rather than fixed thresholds.
+- Record hardware, compiler, and system information with every benchmark result.
+
+### Reliability
+
+- Handle invalid input without crashing, including invalid UTF-8, malformed syntax, and truncated here-documents.
+- Handle failed command execution gracefully, with a useful message on standard error and a non-zero status.
 - Release allocated resources correctly.
 - Avoid file descriptor leaks.
 - Handle interrupted system calls appropriately.
+- Handle allocation failure by reporting an error and stopping the affected operation safely rather than continuing with corrupted state.
+- Ensure that a failed command does not leave DALL's internal state corrupted.
+- Remain usable after any command fails, is interrupted, or is terminated by a signal.
+- Preserve terminal settings, working directory state, and child-process tracking correctly during error recovery.
 
 ## 17. Compatibility and Testing
 
