@@ -297,6 +297,9 @@ Testing should cover:
 - Text attributes and colors.
 - Scrollback.
 - PTY communication.
+- Shell selection order, including the default to `dall` on DAOS.
+- `TERM` value and the `dat` terminfo entry matching the capabilities DAT implements.
+- PTY window size updates and `SIGWINCH` delivery when the window is resized.
 - Window resizing.
 - Wayland SHM buffer handling.
 - Rendering correctness.
