@@ -152,29 +152,91 @@ Full interactive job control is deferred to a later version. This includes `jobs
 
 ## 7. Shell Language and Syntax
 
-DALL must use familiar POSIX/Bash-style syntax.
+DALL must use familiar POSIX shell syntax and must not introduce a new shell language.
 
-The native implementation will support a practical subset of existing shell syntax rather than attempting complete Bash compatibility.
+The native implementation supports a practical subset of shell syntax rather than complete Bash compatibility. Unsupported syntax must be reported as an error. DALL must never guess at the meaning of a construct it does not implement.
 
-Initial syntax requirements:
+### Lexical structure
 
 - Command separation using newlines and semicolons.
-- Single and double quotation marks.
-- Escaping special characters.
-- Environment variable expansion.
-- Variable assignment.
-- Exit-status expansion using `$?`.
-- Command substitution using `$(...)`.
-- Input and output redirection.
-- Append redirection.
+- Comments beginning with `#` where `#` starts a word.
+- Single quotes, double quotes, and backslash escaping.
+- Line continuation using a trailing backslash.
+- Blank lines and empty commands are ignored.
+- Reserved words are recognised according to their syntactic context.
+
+### Word expansion
+
+Expansions are applied in the following order, as in POSIX:
+
+1. Tilde expansion.
+2. Parameter expansion: `$name`, `${name}`, `${name-word}`, `${name:-word}`, `${name=word}`, `${name:=word}`, `${name?word}`, `${name:?word}`, `${name+word}`, `${name:+word}`, `${name#pattern}`, `${name##pattern}`, `${name%pattern}`, `${name%%pattern}`, `${#name}`, and the special parameters `$?`, `$#`, `$@`, `$*`, `$$`, `$!`, `$0`, and `$1`–`$9`.
+3. Command substitution using `$(...)`.
+4. Arithmetic expansion using `$((...))`.
+5. Field splitting on `IFS`, applied only to unquoted expansion results.
+6. Pathname expansion, applied only to unquoted expansion results, as described in §5.
+7. Quote removal.
+
+Double quotes suppress field splitting and pathname expansion while permitting parameter, command, and arithmetic expansion. Single quotes suppress all expansion. `"$@"` expands to separate fields, preserving each positional parameter as a separate field. `"$*"` joins the positional parameters using the first character of `IFS`.
+
+### Redirection
+
+- Input redirection `<`, output redirection `>`, and append redirection `>>`.
+- Error redirection `2>` and combined redirection `2>&1` and `>&2`.
+- Here-documents `<<` and `<<-`, including quoted delimiters that suppress expansion.
+- File-descriptor duplication and closing using `n>&m` and `n>&-`.
+- Redirections may appear anywhere in a simple command and are applied from left to right.
+
+### Lists, grouping, and operators
+
 - Pipes using `|`.
 - Conditional execution using `&&` and `||`.
-- Background command execution using `&`.
-- Comments using `#`.
+- Background execution using `&`.
+- Subshells using `( ... )`.
+- Command grouping using `{ ...; }`.
+- Negation using `!`.
 
-The parser must correctly distinguish shell syntax from ordinary argument text.
+### Compound commands
 
-The implementation should follow POSIX shell behavior wherever practical.
+- `if`, `then`, `elif`, `else`, `fi`.
+- `for name in words; do ...; done`, and the form without `in`.
+- `while ...; do ...; done` and `until ...; do ...; done`.
+- `case word in pattern) ...;; esac`, including multiple patterns per arm and a `*)` arm.
+- Shell functions in POSIX form: `name() compound-command`.
+
+### Assignments
+
+- A variable assignment preceding a command applies only to that command's environment.
+- A variable assignment without a command sets a shell variable in the current shell.
+- `export` marks variables for export to child processes.
+
+### Selected Bash conveniences
+
+Supported because they do not conflict with POSIX behaviour:
+
+- `source` as an alias for `.`.
+- `local` inside functions.
+- `$'...'` ANSI-C quoting.
+
+### Deliberately not supported in v1
+
+These must produce a clear error rather than being silently misinterpreted:
+
+- `[[ ... ]]` conditional expressions.
+- Arithmetic commands `(( ... ))`.
+- Arrays and associative arrays.
+- Process substitution `<(...)` and `>(...)`.
+- Brace expansion `{a,b}` and `{1..5}`.
+- `!` history expansion. This does not affect the supported `!` pipeline negation operator.
+
+### Parsing guarantees
+
+- The parser must correctly distinguish shell syntax from ordinary argument text.
+- An entire ordinary script must be parsed before any of it is executed, so static syntax errors are reported before side effects. This includes checking the syntax of command substitutions.
+- Dynamically supplied code, such as code passed to `eval` and sourced files, is parsed when encountered, before that code is executed.
+- Syntax errors must identify the failing construct and its input position without exposing environment contents.
+
+The implementation follows POSIX shell behaviour wherever practical.
 
 ## 8. Native Scripting
 
