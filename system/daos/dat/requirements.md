@@ -258,6 +258,9 @@ Scrollback should use memory efficiently and avoid unnecessary copies.
 
 - Handle shell termination correctly.
 - Handle terminal resizing safely.
+- Set the PTY window size with `TIOCSWINSZ` before the shell starts and whenever
+  the window size changes, and send `SIGWINCH` to the shell's foreground process
+  group after each change.
 - Handle malformed or unsupported escape sequences without crashing.
 - Avoid buffer overflows and invalid memory access.
 - Release resources correctly.
