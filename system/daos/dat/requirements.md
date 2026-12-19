@@ -59,6 +59,14 @@ DAT will be written in C and use CPU-based rendering through Wayland shared memo
 - POSIX pseudoterminals (PTY).
 - Native process creation and management.
 - Support for launching the user's configured shell.
+- On DAOS the shell is `dall`, the native DAOS shell. When no other shell is
+  configured, DAT launches `dall`.
+- DAT launches the shell as an ordinary interactive shell, without `-l` or any
+  other login-shell argument. DALL performs no login-shell startup and reads
+  `/etc/dallrc` and `~/.dallrc` instead.
+- DALL's requirements define the shell's behaviour. DAT must not depend on
+  features beyond the standard terminal interface, so that any POSIX shell can
+  be configured in place of `dall`.
 
 ## 4. Architecture
 
