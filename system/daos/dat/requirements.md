@@ -60,7 +60,7 @@ DAT will be written in C and use CPU-based rendering through Wayland shared memo
 - Native process creation and management.
 - Support for launching the user's configured shell.
 - On DAOS the shell is `dall`, the native DAOS shell. When no other shell is
-  configured, DAT launches `/usr/bin/dall`.
+  configured, DAT launches `dall`.
 - DAT launches the shell as an ordinary interactive shell, without `-l` or any
   other login-shell argument. DALL performs no login-shell startup and reads
   `/etc/dallrc` and `~/.dallrc` instead.
