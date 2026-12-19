@@ -698,18 +698,121 @@ No fixed performance pass or fail thresholds are defined at this stage.
 
 ## 18. Project Goals
 
-DALL is a lightweight native shell for DAOS, not a complete Bash replacement.
+DALL is a lightweight native shell for DAOS, not an attempt to create a complete Bash replacement.
 
 Its primary goals are:
 
-1. Provide a native shell for DAOS.
-2. Use familiar POSIX/Bash-style commands and syntax.
+1. Provide a native command-line shell for DAOS.
+2. Use familiar POSIX shell syntax rather than introducing a new language.
 3. Implement commonly used shell functionality natively.
-4. Support practical everyday scripting.
-5. Prioritize POSIX-oriented compatibility.
-6. Support useful Bash conveniences where appropriate.
-7. Delegate advanced scripts to their requested interpreters.
+4. Support practical everyday command execution and scripting.
+5. Prioritise POSIX-oriented compatibility.
+6. Support selected Bash conveniences where appropriate.
+7. Delegate scripts to their requested interpreters when native interpretation is not intended.
 8. Run existing Linux command-line programs normally.
-9. Maintain a lightweight, reliable, and understandable implementation.
+9. Maintain a lightweight, reliable, portable, and understandable implementation.
 
-The final result should feel familiar to users of existing Linux shells while remaining simple and efficient.
+DALL is explicitly not:
+
+- A complete Bash replacement.
+- A shell that guesses at the meaning of unsupported syntax.
+- A component of the DAOS authentication or cloud architecture.
+- A terminal emulator or replacement for DAT.
+- A provider of full interactive job control in v1.
+
+DALL must remain a standalone Linux shell. Its normal operation must not depend on DAOS-specific services or infrastructure.
+
+The final result should feel familiar to users of existing Linux shells while remaining simple, efficient, and practical.
+
+## 19. Security
+
+DALL executes arbitrary commands and scripts. Its security requirements focus on safe resource management, predictable execution, and avoiding unnecessary privileges.
+
+- DALL must not run with unnecessary elevated privileges and must not require setuid or setgid execution.
+- Environment variables and shell expansions must be handled safely. Do not use fixed-size buffers for variable-length input, silently truncate data, or evaluate ordinary data as code.
+- File descriptors and child processes must be managed correctly, without leaks or unintended inheritance.
+- Signals must be handled correctly, using only async-signal-safe operations inside signal handlers.
+- Configuration files must be treated as executable input. DALL must never execute them with elevated privileges or assume that their contents are trustworthy.
+- Configuration files must execute with the same privileges as the running DALL process.
+- Child processes receive the inherited environment and exported shell variables, together with any applicable per-command assignments. Unexported shell variables and DALL-internal state must not be exposed.
+- External commands and scripts must not be assumed trustworthy. DALL must not silently elevate their privileges or bypass normal operating-system permission checks.
+- Error messages and execution traces must not unnecessarily expose environment contents, credentials, or other potentially sensitive data.
+- DALL must not introduce unnecessary privilege escalation, unsafe temporary files, or insecure resource handling.
+
+## 20. Out of Scope for v1
+
+The initial version does not include:
+
+- Tab completion.
+- `!` history expansion.
+- Persistent command history (`HISTFILE`).
+- vi editing mode.
+- Bash-style prompt escapes such as `\u`, `\h`, and `\w`.
+- Full interactive job control: `jobs`, `fg`, `bg`, and `Ctrl-Z` suspension.
+- `[[ ... ]]`, arithmetic commands `(( ... ))`, `select`, and `function` keyword definitions.
+- Arrays and associative arrays.
+- Process substitution `<(...)` and `>(...)`.
+- Brace expansion `{a,b}` and `{1..5}`.
+- `+=` assignment.
+- Login-shell startup duties, including `/etc/profile` and `~/.profile`.
+- Automatic management of background jobs through login-shell or session-specific `SIGHUP` cleanup policies.
+- Bash, zsh, or fish compatibility modes.
+- A plugin system, built-in editor, file manager, or graphical configuration interface.
+
+These limitations apply to DALL's native implementation. Scripts that explicitly request another available interpreter may still use that interpreter's features through delegation, as described in §10.
+
+## 21. Acceptance Criteria
+
+The initial implementation is successful when:
+
+1. DALL builds without warnings under GCC and Clang, and the test suite passes under AddressSanitizer and UndefinedBehaviorSanitizer.
+2. DALL starts interactively, displays a prompt, executes a command, and returns its exit status.
+3. Quoting, escaping, and all supported expansions in §7 behave as specified, including field splitting and pathname expansion.
+4. `$@`, `$*`, `$#`, `$?`, `$$`, and `$!` expand correctly.
+5. Redirection, append redirection, here-documents, descriptor duplication, error and combined redirection, and pipelines work correctly.
+6. Every built-in specified for v1 in §6 works, including its failure modes and exit statuses.
+7. `if`, `for`, `while`, `until`, `case`, and shell functions work, including `local` and `return`.
+8. Positional parameters are correct in scripts and functions and are restored correctly when functions return.
+9. `set -e`, `set -u`, `set -x`, and `set -f` behave as specified, and `$-` reports the active options.
+10. `trap` handles supported signals and the `EXIT` condition correctly.
+11. Exit statuses follow §5, including `127`, `126`, `128 + n`, and `2`.
+12. Background execution with `&` works, `$!` is set correctly, `wait` returns the appropriate status, and completed children are reaped without leaving zombies.
+13. Foreground commands and pipelines receive terminal signals correctly, and DALL survives `Ctrl-C`.
+14. Interactive editing supports the documented Emacs-style keys and `Ctrl-R` search, without splitting valid multibyte characters.
+15. Command history is available within the current session, and DALL does not create or use a persistent history file.
+16. `PS1` and `PS2` are configurable, and `PS2` defaults to `> `.
+17. Non-interactive execution from standard input or `-c` displays no interactive prompt.
+18. `/etc/dallrc`, `~/.dallrc`, `DALLRC`, `--rcfile`, and `--norc` behave as specified. Missing, unreadable, or invalid configuration files do not prevent DALL from starting.
+19. Shebang handling, explicit interpreter invocation, and delegation preserve script arguments, environment, working directory, and standard input, output, and error streams.
+20. Unsupported syntax in a natively interpreted script produces a clear error. DALL never silently switches to Bash or another interpreter.
+21. A script containing a static syntax error performs no commands or side effects before failing.
+22. `ENOEXEC` fallback executes a suitable shebang-less text script and never interprets a binary file as a script.
+23. Interactive applications such as `vim`, `less`, and `htop` work normally.
+24. Scripts using the supported POSIX-oriented features produce the same output and exit status as a reference POSIX shell, wherever practical. Differences must be investigated and documented.
+25. Invalid UTF-8 input never crashes the shell.
+26. A long test session leaves no leaked file descriptors or unreaped child processes.
+27. Benchmarks for startup, parsing, execution, pipelines, and memory usage are recorded with hardware and toolchain information.
+
+## 22. Glossary
+
+- **DAOS** — The DA Linux operating system for which DALL is the native shell.
+- **DAT** — The DAOS terminal emulator in which DALL is intended to run.
+- **DALL** — The native command-line shell described by this document.
+- **POSIX shell** — The shell language and behaviour defined by POSIX, used as DALL's dialect foundation.
+- **Native interpretation** — DALL reads, parses, and executes a script itself.
+- **Delegation** — DALL executes another interpreter as a child process and hands it the script.
+- **Built-in** — A command implemented inside DALL rather than as an external program.
+- **External command** — An executable program launched by DALL as a separate process.
+- **Job** — A process or pipeline managed by the shell, whether running in the foreground or background.
+- **Pipeline** — A sequence of commands connected by pipes, where the output of one command becomes the input of the next.
+- **Process group** — A group of related processes managed together, particularly for foreground terminal signal delivery.
+- **Redirection** — Changing where a command receives input or sends output by modifying its file descriptors.
+- **File descriptor** — An integer identifier used by a process to access an open file, pipe, terminal, or other input/output resource.
+- **Environment** — A collection of exported variables passed from a process to its child processes.
+- **Shell variable** — A variable maintained inside DALL. It is passed to child processes only when exported.
+- **Word expansion** — The transformations applied to shell words before a command executes, including parameter expansion, command substitution, field splitting, and pathname expansion.
+- **Here-document** — A shell construct that supplies a block of input text to a command.
+- **PTY (pseudo-terminal)** — A software interface that provides terminal-like input and output for interactive programs and automated terminal testing.
+- **Shebang** — The `#!` line at the beginning of an executable script that identifies its requested interpreter.
+
+
