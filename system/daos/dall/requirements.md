@@ -65,6 +65,17 @@ Requirements:
 - Display useful error messages that identify the failing construct without unnecessarily exposing environment contents.
 - Return appropriate exit statuses. External commands should preserve their exit statuses, while built-ins and shell operations should follow appropriate shell conventions.
 
+### Tab completion
+
+- `Tab` completes the word before the cursor from the entries in the current directory. Completion covers files and directories only; command names from `PATH`, option names, variable names and programmable completion are out of scope for v1.
+- One match replaces the word and appends a space.
+- Several matches extend the word to their longest common prefix and stop there, leaving the cursor after it.
+- When the word cannot be extended, the matches are listed and the prompt, the line and the cursor position are redrawn unchanged.
+- Names containing spaces, quotes or shell metacharacters are inserted quoted, so the completed word remains a single word.
+- A leading `~` is expanded for matching and written back unexpanded.
+- Completion never executes a command, never discards the line, and never moves the cursor off the edited line.
+- Reverse completion and `Shift-Tab` cycling are not provided in v1.
+
 ## 5. Command Execution
 
 DALL must support:
