@@ -119,7 +119,6 @@ DAT should support the terminal features needed by common command-line applicati
 - Focus reporting.
 
 ### TERM and terminfo
-
 - DAT sets `TERM` to `dat` for the shell it launches.
 - DAOS ships a `dat` terminfo entry describing the sequences DAT implements in
   this section. The entry must be installed wherever a DAT session is used,
