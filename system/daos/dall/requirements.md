@@ -1,0 +1,318 @@
+# DALL — Requirements
+
+## 1. Overview
+
+DALL is the native command-line shell for DAOS.
+
+DALL aims to provide a lightweight, fast, and practical shell for everyday command execution, interactive use, and scripting.
+
+DALL will use familiar POSIX/Bash-style commands and scripting syntax. It will not introduce a completely new shell language.
+
+Instead of implementing every feature of Bash, DALL will natively implement a practical subset of commonly used shell functionality. Advanced Bash-specific functionality can be handled by delegating scripts to Bash.
+
+The primary goals are simplicity, efficiency, reliability, and compatibility with the existing Linux ecosystem.
+
+## 2. Design Principles
+
+- Use familiar POSIX/Bash-style shell syntax.
+- Avoid inventing a new command or scripting language.
+- Implement commonly used functionality natively.
+- Prioritize POSIX shell compatibility.
+- Support selected Bash conveniences where useful.
+- Delegate advanced Bash-specific scripts to Bash.
+- Keep the implementation lightweight and efficient.
+- Avoid unnecessary dependencies.
+- Provide predictable behavior and useful error messages.
+- Never silently change the meaning of a command or script.
+
+## 3. Implementation
+
+- Written in C.
+- Target Linux systems.
+- Use standard Linux and POSIX interfaces wherever practical.
+- Avoid unnecessary external libraries.
+- Use process creation and execution mechanisms such as `fork()` and `exec()` for external programs.
+- Keep lexical analysis, parsing, interpretation, and execution logically separated.
+- Keep the native shell implementation independent of optional external interpreters.
+
+## 4. Interactive Shell
+
+DALL must provide a practical interactive command-line environment.
+
+Requirements:
+
+- Display a configurable command prompt.
+- Read and process user input.
+- Execute external commands.
+- Support native built-in commands.
+- Maintain the current working directory.
+- Support command history.
+- Support basic command-line editing.
+- Handle keyboard interrupts and terminal signals correctly.
+- Display useful error messages.
+- Return appropriate exit statuses.
+
+## 5. Command Execution
+
+DALL must support:
+
+- Running external executables.
+- Searching for executables through the `PATH` environment variable.
+- Absolute and relative executable paths.
+- Arguments containing spaces and special characters.
+- Single and double quoted arguments.
+- Environment variable expansion.
+- Command exit-status handling.
+- Execution of common Linux command-line utilities.
+
+External commands should execute as independent processes.
+
+DALL must not unnecessarily reimplement existing Linux utilities. Commands such as `ls`, `mkdir`, `cat`, and `grep` should normally be executed as external programs.
+
+## 6. Built-in Commands
+
+DALL must implement commonly used shell built-ins natively.
+
+Initial built-in commands:
+
+- `cd` — Change the current working directory.
+- `pwd` — Display the current working directory.
+- `echo` — Display text.
+- `exit` — Exit the shell.
+- `export` — Set or export environment variables.
+- `unset` — Remove environment variables.
+- `alias` — Define command aliases.
+- `history` — Display command history.
+- `type` — Identify how a command will be interpreted.
+- `help` — Display shell help.
+
+Built-ins that modify shell state must execute inside the DALL process rather than in a separate child process.
+
+## 7. Shell Language and Syntax
+
+DALL must use familiar POSIX/Bash-style syntax.
+
+The native implementation will support a practical subset of existing shell syntax rather than attempting complete Bash compatibility.
+
+Initial syntax requirements:
+
+- Command separation using newlines and semicolons.
+- Single and double quotation marks.
+- Escaping special characters.
+- Environment variable expansion.
+- Variable assignment.
+- Exit-status expansion using `$?`.
+- Command substitution using `$(...)`.
+- Input and output redirection.
+- Append redirection.
+- Pipes using `|`.
+- Conditional execution using `&&` and `||`.
+- Background command execution using `&`.
+- Comments using `#`.
+
+The parser must correctly distinguish shell syntax from ordinary argument text.
+
+The implementation should follow POSIX shell behavior wherever practical.
+
+## 8. Native Scripting
+
+DALL must support executing scripts using its native interpreter.
+
+Scripts should use familiar shell syntax and should be easy to understand for users already familiar with POSIX shell or Bash.
+
+Initial scripting requirements:
+
+- Script files and comments.
+- Variables and variable assignment.
+- Environment variables.
+- Positional parameters.
+- Script arguments.
+- Conditional statements (`if`, `then`, `else`, `elif`, `fi`).
+- Loops (`for`, `while`, `until`).
+- Shell functions.
+- Command substitution.
+- Exit statuses.
+- Basic error handling.
+- Quoting and escaping.
+- Pipes and redirections.
+
+DALL should prioritize common scripting patterns and practical compatibility over implementing every feature of existing shells.
+
+## 9. Bash and POSIX Compatibility
+
+Compatibility with existing shell scripts is an important project goal.
+
+### POSIX-oriented compatibility
+
+DALL should prioritize commonly used POSIX shell syntax and behavior.
+
+The objective is to support ordinary POSIX-oriented scripts natively, within the features implemented by DALL.
+
+### Selected Bash conveniences
+
+DALL may implement useful Bash features that improve everyday shell usage.
+
+However, these features should not compromise the simplicity of the native implementation.
+
+### Advanced Bash compatibility
+
+DALL is not intended to be a complete Bash replacement.
+
+Advanced Bash-specific features can be handled through external Bash execution.
+
+Examples include:
+
+- Bash arrays and associative arrays.
+- Advanced parameter expansion.
+- Process substitution.
+- Bash-specific shell options.
+- Advanced job-control features.
+- Other unsupported Bash-specific syntax.
+
+These features do not need to be implemented natively in the initial versions.
+
+## 10. External Interpreter Delegation
+
+DALL must support executing scripts through external interpreters.
+
+Examples:
+
+- `#!/bin/sh` — Use the configured POSIX-compatible shell interpreter.
+- `#!/bin/bash` — Use Bash.
+- `#!/usr/bin/env bash` — Resolve and execute Bash through the environment.
+- `bash script.sh` — Execute the script explicitly through Bash.
+
+Bash must remain an optional dependency. Normal DALL operation must not require Bash.
+
+### Delegation rules
+
+- Respect script shebangs when selecting an interpreter.
+- Explicit interpreter invocation must take precedence.
+- Do not assume a script is compatible with DALL merely because it looks simple.
+- Do not switch interpreters halfway through script execution.
+- If a requested interpreter is unavailable, report a clear error.
+- If DALL encounters unsupported syntax in a natively interpreted script, report the error rather than silently switching interpreters.
+- Preserve the script's arguments, environment, working directory, standard input, output, and error streams when delegating execution.
+
+## 11. Process Management
+
+DALL must support basic process management.
+
+Requirements:
+
+- Launch external processes.
+- Wait for process completion when appropriate.
+- Retrieve and preserve process exit statuses.
+- Handle signals correctly.
+- Support foreground and background processes.
+- Support basic job tracking.
+- Support pipelines between processes.
+- Clean up completed child processes and avoid zombie processes.
+- Support foreground process groups and terminal handoff.
+
+## 12. Input and Output
+
+DALL must support standard input, standard output, and standard error.
+
+Requirements:
+
+- Input redirection.
+- Output redirection.
+- Output appending.
+- Error redirection.
+- Combined output redirection.
+- Pipes between commands.
+- Correct file descriptor handling.
+- Preserve normal terminal behavior for interactive applications.
+
+External applications must be able to interact with the terminal normally.
+
+## 13. Environment
+
+DALL must:
+
+- Inherit the environment of its parent process.
+- Read and modify environment variables.
+- Support `PATH` lookup.
+- Pass the appropriate environment to child processes.
+- Maintain the current working directory.
+- Support environment configuration during shell startup.
+
+## 14. Terminal and Signal Handling
+
+DALL must work correctly inside DAT and other compatible terminal emulators.
+
+Requirements:
+
+- Read input from the terminal.
+- Preserve standard terminal input and output behavior.
+- Handle `SIGINT`, `SIGTERM`, and `SIGCHLD` appropriately.
+- Support foreground process groups.
+- Restore terminal state after foreground processes exit.
+- Avoid interfering with terminal features such as cursor movement, text selection, and keyboard input.
+
+## 15. Startup and Configuration
+
+DALL should support a user configuration file for interactive shell customization.
+
+Initial configuration capabilities:
+
+- Prompt customization.
+- Environment variable configuration.
+- Aliases.
+- Startup commands.
+- Shell behavior settings.
+
+Configuration errors should be reported without unnecessarily preventing the user from accessing the shell.
+
+## 16. Performance and Reliability
+
+- Keep startup time low.
+- Minimize memory usage.
+- Avoid unnecessary process creation.
+- Avoid unnecessary system calls.
+- Handle invalid input without crashing.
+- Handle failed command execution gracefully.
+- Release allocated resources correctly.
+- Avoid file descriptor leaks.
+- Handle interrupted system calls appropriately.
+
+## 17. Compatibility and Testing
+
+DALL should be tested with common Linux command-line programs and shell workflows.
+
+Testing should include:
+
+- Basic external commands.
+- Common built-ins.
+- Quoting and escaping.
+- Environment variables.
+- Variables and assignments.
+- Conditional statements.
+- Loops and functions.
+- Pipes and redirections.
+- Foreground and background processes.
+- Signal handling.
+- Simple POSIX-oriented scripts.
+- Scripts using supported Bash-style syntax.
+- Advanced Bash scripts through external delegation.
+- Interactive applications such as `vim`, `less`, and `htop`.
+- Programs that require normal terminal input and output.
+
+## 18. Project Goals
+
+DALL is a lightweight native shell for DAOS, not a complete Bash replacement.
+
+Its primary goals are:
+
+1. Provide a native shell for DAOS.
+2. Use familiar POSIX/Bash-style commands and syntax.
+3. Implement commonly used shell functionality natively.
+4. Support practical everyday scripting.
+5. Prioritize POSIX-oriented compatibility.
+6. Support useful Bash conveniences where appropriate.
+7. Delegate advanced scripts to their requested interpreters.
+8. Run existing Linux command-line programs normally.
+9. Maintain a lightweight, reliable, and understandable implementation.
+
+The final result should feel familiar to users of existing Linux shells while remaining simple and efficient.
