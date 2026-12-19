@@ -763,7 +763,10 @@ DALL executes arbitrary commands and scripts. Its security requirements focus on
 - External commands and scripts must not be assumed trustworthy. DALL must not silently elevate their privileges or bypass normal operating-system permission checks.
 - Error messages and execution traces must not unnecessarily expose environment contents, credentials, or other potentially sensitive data.
 - DALL must not introduce unnecessary privilege escalation, unsafe temporary files, or insecure resource handling.
-
+- DALL implements no authentication, token management, cloud integration, or relationship
+  with the DAOS daemon (`dadaemon`). Private tokens are never passed to, stored by, or
+  forwarded by DALL, and DALL must not read or cache credentials belonging to DAOS services.
+  
 ## 20. Out of Scope for v1
 
 The initial version does not include:
