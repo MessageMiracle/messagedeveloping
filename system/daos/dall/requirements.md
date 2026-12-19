@@ -563,7 +563,8 @@ DALL must handle the following variables consistently:
 - `IFS` — Defaults to space, tab, and newline when not otherwise set.
 - `PWD` — Represents the current working directory and must remain consistent with `cd`.
 - `OLDPWD` — Represents the previous working directory and must be updated by `cd`.
-- `PPID` — Represents the process ID of DALL's parent process and must not be freely modified by scripts.
+- `PPID` — The process ID of DALL's parent process, set when DALL starts. DALL does not update
+  it if the parent process changes.
 
 ### Working directory
 
