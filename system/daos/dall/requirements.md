@@ -252,7 +252,7 @@ Assignment, comma, increment, decrement, bitwise, shift, and ternary operators a
 - `if`, `then`, `elif`, `else`, `fi`.
 - `for name in words; do ...; done`, and the form without `in`.
 - `while ...; do ...; done` and `until ...; do ...; done`.
-- `case word in pattern) ...;; esac`, including multiple patterns per arm and a `*)` arm.
+- `case word in pattern) ...;; esac`. Patterns use pattern-matching notation, in which `*` matches any string, including an empty string and `/`, `?` matches any single character, and bracket expressions match a set of characters. `|` separates alternative patterns within one arm, quoting a character removes its special meaning, the first matching arm is executed, and `*)` matches anything. There is no fallthrough between arms.
 - Shell functions in POSIX form: `name() compound-command`.
 
 ### Assignments
