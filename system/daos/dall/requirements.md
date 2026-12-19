@@ -427,11 +427,8 @@ Arguments specified after the interpreter name on the shebang line must be passe
 
 ### Delegation rules
 
-- Respect the script's shebang when selecting an interpreter.
-- Explicit interpreter invocation takes precedence over the shebang.
 - Do not assume a script is compatible with DALL merely because it looks simple.
 - Do not switch interpreters partway through script execution. The decision is made once, before the script runs.
-- If a requested interpreter is unavailable, report a clear error.
 - If DALL encounters unsupported syntax in a natively interpreted script, report the error. DALL never silently switches to Bash.
 - Preserve the script's arguments, environment, working directory, and standard input, output, and error streams when delegating.
 
