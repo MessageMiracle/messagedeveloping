@@ -471,27 +471,79 @@ DALL must support standard input, standard output, and standard error, along wit
 
 ## 13. Environment
 
-DALL must:
+DALL must manage shell variables and process environments correctly.
 
-- Inherit the environment of its parent process.
-- Read and modify environment variables.
-- Support `PATH` lookup.
-- Pass the appropriate environment to child processes.
-- Maintain the current working directory.
-- Support environment configuration during shell startup.
+### Environment inheritance and variables
+
+- Inherit the environment of the parent process at startup.
+- Keep shell variables and exported variables distinct. Variables remain available inside DALL, while only exported variables are passed to child processes.
+- `export` marks a variable for export; it does not remove the variable from the shell's own variable table.
+- `unset` removes variables and their export attributes.
+- Pass the appropriate environment to child processes, including per-command variable assignments.
+- Do not expose DALL-internal state through child-process environments unless explicitly exported by the user.
+
+### Command lookup
+
+- Support `PATH` lookup for external commands.
+- Follow POSIX rules for an unset or empty `PATH`.
+- An empty component in `PATH` represents the current working directory.
+- Define a predictable default search path when `PATH` is unset.
+
+### Standard variables
+
+DALL must handle the following variables consistently:
+
+- `HOME` — Used by `cd` with no arguments and by tilde expansion. Do not invent a value if the user's home directory cannot be determined.
+- `PATH` — Used to locate external commands. Use a documented default when it is absent.
+- `IFS` — Defaults to space, tab, and newline when not otherwise set.
+- `PWD` — Represents the current working directory and must remain consistent with `cd`.
+- `OLDPWD` — Represents the previous working directory and must be updated by `cd`.
+- `PPID` — Represents the process ID of DALL's parent process and must not be freely modified by scripts.
+
+### Working directory
+
+- Maintain the current working directory correctly.
+- Keep `PWD` and `OLDPWD` consistent when `cd` succeeds.
+- Failed directory changes must not leave these variables inconsistent with the actual working directory.
+
+### Startup configuration
+
+- Support environment and variable configuration during shell startup, as described in §15.
+- Apply startup configuration without requiring writable persistent storage.
 
 ## 14. Terminal and Signal Handling
 
 DALL must work correctly inside DAT and other compatible terminal emulators.
 
-Requirements:
+### Terminal handling
 
-- Read input from the terminal.
-- Preserve standard terminal input and output behavior.
-- Handle `SIGINT`, `SIGTERM`, and `SIGCHLD` appropriately.
-- Support foreground process groups.
-- Restore terminal state after foreground processes exit.
-- Avoid interfering with terminal features such as cursor movement, text selection, and keyboard input.
+- Read input from the terminal and write output to it normally.
+- Preserve standard terminal input and output behaviour.
+- Enter raw or non-canonical terminal mode only while reading an interactive command line.
+- Restore the previous terminal settings after line input, including on errors and when interrupted.
+- Before launching a foreground application, restore the terminal settings that existed before DALL began line editing. Restore DALL's interactive settings when control returns.
+- Do not interfere with terminal features such as cursor movement, text selection, and keyboard input.
+- Handle terminal resizing safely, updating the dimensions used by line editing without corrupting its state.
+- Detect when standard input is not a terminal and avoid interactive terminal operations in that case.
+
+### Signals
+
+- `SIGINT` aborts the current input line or interrupts the running foreground command in interactive mode without terminating DALL. In non-interactive mode, signal handling follows POSIX shell behaviour.
+- `SIGQUIT` must not terminate an interactive DALL shell. Foreground child processes must receive the appropriate signal disposition.
+- `SIGTERM` terminates DALL cleanly, restoring terminal settings and releasing resources.
+- `SIGCHLD` is used to detect child-process state changes and reap completed children without losing exit statuses or disturbing foreground process waiting.
+- `SIGWINCH` updates the terminal dimensions used by line editing.
+- `SIGTSTP`, `SIGTTIN`, and `SIGTTOU` must not unexpectedly stop DALL while it owns the terminal.
+- Signal handlers must use only async-signal-safe operations. More complex signal processing must be deferred to the main execution loop or another safe mechanism.
+- Child processes must receive appropriate signal dispositions. Signals ignored by the parent before DALL started must retain the inheritance behaviour required by POSIX. Signal handlers and dispositions installed by DALL for its own operation must not unintentionally interfere with child processes.
+- Restore the appropriate signal mask and dispositions in child processes before executing external programs.
+- Signals intended for a foreground job must reach its process group, not an unrelated process group or DALL itself.
+
+### Cleanup and recovery
+
+- Restore terminal settings whenever DALL exits, including during error handling and signal-driven termination.
+- Ensure interrupted system calls and signal delivery do not leave terminal state, child-process tracking, or internal resources inconsistent.
+- DALL must remain usable after a foreground process is interrupted or terminates unexpectedly.
 
 ## 15. Startup and Configuration
 
