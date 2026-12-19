@@ -740,6 +740,7 @@ Tests must cover:
 
 ### Compatibility testing
 
+- An interactive session inside DAT, the DAOS terminal emulator.
 - Simple POSIX-oriented scripts.
 - Scripts using the supported Bash conveniences.
 - Advanced Bash scripts executed through external interpreter delegation.
