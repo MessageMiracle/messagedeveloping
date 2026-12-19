@@ -467,7 +467,13 @@ DALL must support basic process management.
 - Record the process ID of the most recent background command in `$!`.
 - Provide the `wait` built-in to wait for background processes and collect their exit statuses.
 - Report background process completion when running interactively.
-- Background commands must not read from the terminal through standard input by default.
+- Background commands must not read from the terminal through standard input by default. Unless
+  explicitly redirected, their standard input must behave as if connected to `/dev/null`.
+- Reap completed background processes even when the user does not explicitly call `wait`.
+- When DALL exits, it does not wait for background jobs and does not send them signals. They
+  continue running and are reparented by the system. Their standard input is already
+  disconnected as described above; standard output and standard error remain connected to the
+  terminal unless they were redirected.
 
 ### Foreground process groups
 
