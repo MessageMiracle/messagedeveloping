@@ -236,10 +236,11 @@ Assignment, comma, increment, decrement, bitwise, shift, and ternary operators a
 - Error redirection `2>` and combined redirection `2>&1` and `>&2`.
 - Here-documents `<<` and `<<-`, including quoted delimiters that suppress expansion.
 - File-descriptor duplication using `n>&m` and `n<&m`, and closing using `n>&-` and `n<&-`.
-- A command may consist of redirections only. It performs the redirections without executing
-  another command. If all redirections succeed, the command returns status `0`. These
-  redirections are temporary and are undone afterward. Use `exec` to make a redirection
-  persist for the rest of the shell.
+- Redirections may appear anywhere in a simple command, including a command that consists of
+  redirections only. Such a command performs the redirections without executing another
+  command; if all redirections succeed it returns status `0`. These redirections are
+  temporary and are undone afterward. Use `exec` to make a redirection persist for the rest
+  of the shell.
 
 ### Lists, grouping, and operators
 
