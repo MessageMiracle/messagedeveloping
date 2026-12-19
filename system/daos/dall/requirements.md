@@ -418,9 +418,8 @@ Bash must remain an optional dependency. Normal DALL operation must not require 
 When DALL is asked to execute a script file, the interpreter is chosen in this order:
 
 1. An explicit interpreter invocation takes precedence. For example, `bash script.sh` is handled by Bash, and the script's shebang is not used for interpreter selection.
-2. Otherwise, use the script's shebang, if present.
-3. If there is no shebang, use DALL's native interpreter.
-4. If the shebang explicitly identifies DALL, use DALL's native interpreter.
+2. Otherwise, use the interpreter named by the script's shebang. If the shebang names DALL, interpret the script natively rather than executing DALL again as a child process.
+3. If there is no shebang, interpret the script natively.
 
 A shebang names the interpreter; it does not give DALL permission to substitute a different one. If the named interpreter is unavailable, DALL reports a clear error and does not fall back to another interpreter.
 
