@@ -330,7 +330,9 @@ The initial implementation is considered successful when:
 10. Basic terminal colors and text attributes work.
 11. Window resizing updates the terminal correctly.
 12. Scrollback works.
-13. Text selection and clipboard integration work.
+13. Text selection with the left mouse button works with drag, double-click,
+    and triple-click, starts at the pressed cell, and copies to the Wayland
+    clipboard on release.
 14. Common terminal applications run correctly.
 15. Rendering uses CPU-based drawing.
 16. Display buffers use Wayland SHM.
@@ -341,6 +343,12 @@ The initial implementation is considered successful when:
 21. The application remains responsive during heavy terminal output.
 22. DAT starts with a `#161616` background by default.
 23. Users can customize the background color.
+24. Holding Backspace repeats deletion at the compositor's repeat rate and
+    delay, stops on release or focus loss, and does not block the event loop.
+25. Modifier and other non-repeatable keys do not repeat. When multiple keys
+    are held, only the most recently pressed repeatable key repeats.
+26. The cursor uses the configured style and color while focused and a hollow
+    outline while unfocused.
 
 ## 14. Implementation Approach
 
