@@ -187,6 +187,7 @@ DAT should support basic configuration for:
 - Window dimensions.
 - Scrollback size.
 - Default shell.
+- `TERM` value.
 - Basic keyboard behavior.
 
 ### Default Shell
