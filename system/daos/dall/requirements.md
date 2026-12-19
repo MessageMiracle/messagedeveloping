@@ -566,6 +566,8 @@ DALL must handle the following variables consistently:
 - `OLDPWD` — Represents the previous working directory and must be updated by `cd`.
 - `PPID` — The process ID of DALL's parent process, set when DALL starts. DALL does not update
   it if the parent process changes.
+- `OPTIND` — Index of the next positional parameter to process with `getopts`. Initialised to `1`.
+- `OPTARG` — The argument of the option most recently processed by `getopts`.
 
 ### Working directory
 
