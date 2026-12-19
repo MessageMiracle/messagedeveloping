@@ -67,6 +67,11 @@ DAT will be written in C and use CPU-based rendering through Wayland shared memo
 - DALL's requirements define the shell's behaviour. DAT must not depend on
   features beyond the standard terminal interface, so that any POSIX shell can
   be configured in place of `dall`.
+### Installation
+- DAT is installed as `/usr/bin/dat`.
+- DALL is installed as `/usr/bin/dall`.
+- DAT's built-in default shell is `/usr/bin/dall`, an absolute path, so the last
+  resort does not depend on `PATH`.
 
 ## 4. Architecture
 
