@@ -468,13 +468,15 @@ DALL must support standard input, standard output, and standard error, along wit
 
 ### Redirection
 
-- Input redirection `<`, output redirection `>`, and append redirection `>>`.
-- Error redirection `2>` and combined redirection `2>&1` and `>&2`.
-- Here-documents `<<` and `<<-`, including the expansion and delimiter rules described in §7.
-- File-descriptor duplication and closing using `n>&m`, `n>&-`, `n<&m`, and `n<&-`.
-- Redirections are applied from left to right.
-- Redirections are temporary and must be undone after the command completes. Built-ins and other commands executed inside DALL must not permanently alter the shell's own file descriptors.
-- A redirection that cannot be applied must fail the command with a non-zero status. The command itself must not run.
+Redirection syntax is defined in §7. This section defines how redirections behave.
+
+- Redirections are applied from left to right, so `>file 2>&1` and `2>&1 >file` produce different results.
+- Read-write redirection `<>` opens a file for both reading and writing without truncating it. The default file descriptor is standard input.
+- Descriptor duplication copies the referenced open file description at the moment the redirection is applied.
+- Redirections applied to built-ins or other commands executed inside DALL must be undone after the command completes. They must not permanently alter the shell's own file descriptors.
+- Redirections applied to external commands affect the child process and do not alter the shell's own file descriptors.
+- A redirection that cannot be applied must fail the command with a non-zero status, and the command itself must not run.
+- Here-document expansion and delimiter rules follow §7.
 
 ### Pipes
 
