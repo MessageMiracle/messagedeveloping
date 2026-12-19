@@ -547,17 +547,59 @@ DALL must work correctly inside DAT and other compatible terminal emulators.
 
 ## 15. Startup and Configuration
 
-DALL should support a user configuration file for interactive shell customization.
+DALL supports optional configuration files and startup settings. Configuration is never required: DALL must start and work correctly when no configuration files are present.
 
-Initial configuration capabilities:
+### Configuration files
 
-- Prompt customization.
-- Environment variable configuration.
+- `/etc/dallrc` — optional system-wide configuration, read first.
+- `~/.dallrc` — optional per-user configuration, read after the system-wide file.
+- `DALLRC` — when set, specifies the user configuration file instead of `~/.dallrc`.
+- `--rcfile file` — specifies the user configuration file instead of the default user configuration file or the file named by `DALLRC`.
+- `--norc` — skips all configuration files, including `/etc/dallrc`.
+
+Configuration loading rules:
+
+- Interactive shells read configuration by default.
+- Non-interactive shells do not read configuration by default. They read it only when `DALLRC`, `--rcfile`, or another explicit configuration request is provided.
+- The system-wide configuration is read before the user configuration.
+- `DALLRC` and `--rcfile` replace only the user configuration file; they do not replace `/etc/dallrc`.
+- `--norc` takes precedence over other configuration options and skips all configuration files.
+- Configuration files are parsed and executed as shell code using the same grammar as §7.
+- Each configuration file must be parsed before its commands are executed. A syntax error must prevent that file from executing.
+
+### Capabilities
+
+Configuration files may define:
+
+- The prompt, through `PS1` and `PS2`.
+- Environment and shell variables.
 - Aliases.
+- Shell behaviour settings controlled by the `set` built-in.
 - Startup commands.
-- Shell behavior settings.
 
-Configuration errors should be reported without unnecessarily preventing the user from accessing the shell.
+### Shell options
+
+The `set` built-in controls the following options in v1:
+
+- `-e` — exit when a command fails, following the documented POSIX rules and exceptions.
+- `-u` — treat expansion of an unset variable as an error.
+- `-x` — print commands to standard error as they are executed.
+- `-f` — disable pathname expansion.
+
+Each option can be enabled with `set -x` and disabled with `set +x`, using the corresponding option letter.
+
+`$-` reports the options currently in effect.
+
+Unsupported options must produce a clear error rather than being silently ignored.
+
+### Requirements
+
+- Configuration must not require writable persistent storage.
+- Missing configuration files are not an error.
+- An unreadable or invalid configuration file must produce a message on standard error. DALL must skip that file and continue startup rather than refusing to start.
+- Configuration files execute with the same permissions as DALL. They must never be read or executed with elevated privileges.
+- Configuration settings must be inspectable through the appropriate built-ins, including `set`, `alias`, and `type`.
+- DALL must not run with setuid or setgid privileges.
 
 ## 16. Performance and Reliability
 
