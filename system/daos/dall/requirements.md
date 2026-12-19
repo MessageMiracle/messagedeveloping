@@ -339,7 +339,9 @@ DALL must execute scripts with its native interpreter. The language is defined i
 
 - `dall` — interactive when standard input is a terminal; otherwise read commands from
   standard input.
-- `dall -c command` — execute the command string, then exit.
+- `dall -c command [name [argument ...]]` — execute the command string, then exit. If a
+  `name` operand follows the command string it becomes `$0`; the remaining operands become
+  the positional parameters.
 - `dall script [argument ...]` — execute the named script.
 - `dall -i` — force interactive mode.
 - `dall -s` — read commands from standard input.
