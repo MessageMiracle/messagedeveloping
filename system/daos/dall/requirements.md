@@ -280,6 +280,15 @@ DALL must execute scripts with its native interpreter. The language is defined i
 - `export` and `unset` behave as described in §6.
 - Command substitution strips trailing newlines from the result.
 
+### Command-line invocation
+
+- `dall` — interactive when standard input is a terminal; otherwise read commands from
+  standard input.
+- `dall -c command` — execute the command string, then exit.
+- `dall script [argument ...]` — execute the named script.
+- `dall -i` — force interactive mode.
+- `dall -s` — read commands from standard input.
+
 ### Quoting
 
 Quoting, escaping, and expansion follow §7 exactly. Scripts and interactive input share one grammar and must not diverge.
