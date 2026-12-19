@@ -1,0 +1,287 @@
+# DAT — Requirements
+
+**Project:** DAT (DA Terminal)  
+**Component:** Terminal Emulator  
+**Status:** Initial requirements draft
+
+## 1. Purpose
+
+DAT is a lightweight, fast, and reliable terminal emulator for the DAOS Linux distribution and other Linux systems running Wayland.
+
+It is designed to provide a simple and efficient terminal experience with minimal resource consumption and dependencies.
+
+DAT will be written in C and use CPU-based rendering through Wayland shared memory buffers.
+
+## 2. Core Principles
+
+- Linux-only.
+- Wayland-only; no X11 or XWayland support.
+- Written in C.
+- Lightweight executable and minimal dependencies.
+- CPU-based rendering.
+- No GPU, OpenGL, or Vulkan requirement.
+- Efficient memory usage and low CPU consumption.
+- Redraw only when necessary.
+- Cache rendered glyphs to avoid repeated work.
+- Keep terminal emulation independent from windowing and rendering.
+- Prioritize correctness, stability, and responsiveness.
+- Prefer native system interfaces and libraries.
+
+## 3. Platform and Technologies
+
+### Platform
+- Linux.
+- Wayland only.
+- No X11 compatibility layer.
+
+### Language and Build
+- C11 or newer.
+- GCC and Clang support.
+- Make-based build system.
+
+### Windowing and Display
+- Wayland client API.
+- Wayland shared memory (SHM) buffers.
+- Wayland event handling.
+- Window resizing and scaling support.
+
+### Fonts and Text
+- FreeType for font rasterization.
+- Fontconfig for font discovery and configuration.
+- Glyph caching.
+- UTF-8 and Unicode support.
+
+### Keyboard
+- xkbcommon for keyboard mapping and input handling.
+
+### Shell Communication
+- POSIX pseudoterminals (PTY).
+- Native process creation and management.
+- Support for launching the user's configured shell.
+
+## 4. Architecture
+
+DAT should maintain a clear separation between its major responsibilities:
+
+- **Application:** Coordinates the terminal application lifecycle.
+- **Wayland backend:** Handles window creation, events, input, and buffers.
+- **PTY backend:** Manages the shell process and communication.
+- **Terminal engine:** Maintains terminal state, screen contents, and cursor state.
+- **VT parser:** Processes terminal escape sequences.
+- **Renderer:** Draws terminal content using CPU-based rendering.
+
+The terminal engine must not depend directly on Wayland or rendering implementation details.
+
+The renderer must use CPU-based drawing and Wayland SHM buffers. GPU rendering is not required.
+
+## 5. Terminal Emulation
+
+DAT should support the terminal features needed by common command-line applications.
+
+### Screen and Cursor
+- Cursor positioning and movement.
+- Screen clearing and line editing.
+- Scrolling.
+- Alternate screen buffer.
+- Insert and delete characters and lines.
+
+### Text and Unicode
+- UTF-8 decoding.
+- Unicode character support.
+- Wide characters.
+- Combining characters.
+
+### Colors and Attributes
+- 16-color support.
+- 256-color support.
+- 24-bit true color.
+- Bold, italic, underline, reverse, invisible, and strikethrough attributes.
+
+### Terminal Sequences
+- VT100 and VT220 compatibility.
+- Common xterm-compatible sequences.
+- SGR text attributes.
+- OSC sequences commonly used by terminal applications.
+- Mouse reporting.
+- Bracketed paste.
+- Focus reporting.
+
+DAT must provide an appropriate `TERM` value and corresponding terminfo compatibility.
+
+## 6. Rendering and Performance
+
+### Rendering
+- CPU-based rendering.
+- FreeType font rasterization.
+- Glyph caching.
+- Damage-based redraw.
+- Wayland SHM buffers.
+- Efficient buffer lifecycle management.
+
+### Performance
+- Avoid unnecessary redraws.
+- Avoid unnecessary memory allocations and copies.
+- Keep memory usage low.
+- Handle large terminal output efficiently.
+- Maintain responsiveness during continuous output.
+- Avoid unnecessary background processing.
+
+The initial implementation must not depend on GPU acceleration.
+
+The executable should remain small, ideally below 1 MB when practical, without compromising essential functionality.
+
+## 7. Configuration
+
+DAT should support basic configuration for:
+
+- Font family.
+- Font size.
+- Foreground and background colors.
+- Color palette.
+- Cursor appearance.
+- Window dimensions.
+- Scrollback size.
+- Default shell.
+- Basic keyboard behavior.
+
+Configuration format and location can be decided during implementation.
+
+DAT should provide sensible defaults and work without requiring a configuration file.
+
+## 8. Scrollback and Selection
+
+DAT should support:
+
+- Scrollback history.
+- Configurable scrollback capacity.
+- Text selection with the mouse.
+- Copying selected text.
+- Pasting clipboard content.
+- Wayland clipboard integration.
+
+Scrollback should use memory efficiently and avoid unnecessary copies.
+
+## 9. Reliability and Security
+
+- Handle shell termination correctly.
+- Handle terminal resizing safely.
+- Handle malformed or unsupported escape sequences without crashing.
+- Avoid buffer overflows and invalid memory access.
+- Release resources correctly.
+- Handle PTY and Wayland errors gracefully.
+- Avoid unnecessary privileges.
+- Keep terminal input and output handling robust.
+
+## 10. Dependencies
+
+The initial dependency set should remain minimal.
+
+Expected dependencies:
+
+- Wayland client libraries.
+- Wayland protocols.
+- xkbcommon.
+- FreeType.
+- Fontconfig.
+
+Additional libraries, such as utf8proc, should only be introduced if they provide functionality that cannot be reasonably implemented with existing dependencies or standard facilities.
+
+Use POSIX APIs where appropriate.
+
+No GPU-related libraries should be required.
+
+## 11. Testing
+
+Testing should cover:
+
+- Terminal parser behavior.
+- UTF-8 decoding.
+- Unicode character widths.
+- Cursor movement.
+- Text attributes and colors.
+- Scrollback.
+- PTY communication.
+- Window resizing.
+- Wayland SHM buffer handling.
+- Rendering correctness.
+- Malformed escape sequences.
+- Large and continuous output.
+- Memory management and resource cleanup.
+
+DAT should be tested with common applications and shells, including:
+
+- Bash.
+- Zsh.
+- Fish.
+- Dash.
+- Vim and Neovim.
+- Less.
+- Htop.
+- Tmux.
+- SSH sessions.
+
+Use compiler warnings, AddressSanitizer, and UndefinedBehaviorSanitizer during development.
+
+## 12. Out of Scope
+
+The initial version will not include:
+
+- X11 support.
+- Support for other operating systems.
+- GPU rendering.
+- OpenGL or Vulkan.
+- Tabs.
+- Split panes.
+- Built-in shell.
+- File manager or text editor.
+- Plugin system.
+- Terminal multiplexing.
+- Remote session management.
+- Visual effects or unnecessary animations.
+- Complex graphical configuration tools.
+
+## 13. Acceptance Criteria
+
+The initial implementation is considered successful when:
+
+1. DAT builds successfully with GCC and Clang.
+2. DAT runs on a Wayland session.
+3. DAT does not require X11 or XWayland.
+4. DAT launches the configured shell through a PTY.
+5. Shell input and output work correctly.
+6. Basic terminal emulation works.
+7. Common VT and xterm sequences are supported.
+8. UTF-8 text displays correctly.
+9. Unicode wide characters are handled correctly.
+10. Basic terminal colors and text attributes work.
+11. Window resizing updates the terminal correctly.
+12. Scrollback works.
+13. Text selection and clipboard integration work.
+14. Common terminal applications run correctly.
+15. Rendering uses CPU-based drawing.
+16. Display buffers use Wayland SHM.
+17. No GPU-related libraries are required.
+18. Memory usage remains reasonable.
+19. The application handles errors without crashing.
+20. Resources are released correctly.
+21. The application remains responsive during heavy terminal output.
+
+## 14. Implementation Approach
+
+Development should proceed incrementally:
+
+1. Establish the Wayland application and window.
+2. Implement SHM buffer allocation and presentation.
+3. Implement basic CPU-based text rendering.
+4. Integrate FreeType and glyph caching.
+5. Implement PTY creation and shell process management.
+6. Implement the terminal screen model.
+7. Implement the VT parser.
+8. Add keyboard input and xkbcommon.
+9. Add terminal colors and text attributes.
+10. Implement scrolling and scrollback.
+11. Add text selection and clipboard integration.
+12. Improve performance and memory efficiency.
+13. Expand compatibility and testing.
+
+Each stage should remain small, testable, and independently verifiable.
