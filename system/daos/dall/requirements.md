@@ -27,13 +27,18 @@ The primary goals are simplicity, efficiency, reliability, and compatibility wit
 
 ## 3. Implementation
 
-- Written in C.
+- Written in C11 or newer.
 - Target Linux systems.
 - Use standard Linux and POSIX interfaces wherever practical.
-- Avoid unnecessary external libraries.
-- Use process creation and execution mechanisms such as `fork()` and `exec()` for external programs.
+- Avoid unnecessary external libraries. Add a dependency only when the functionality cannot reasonably be implemented using standard facilities.
+- Use process creation and execution mechanisms such as `fork()` and the `exec` family of functions for external programs.
 - Keep lexical analysis, parsing, interpretation, and execution logically separated.
-- Keep the native shell implementation independent of optional external interpreters.
+- Keep the native shell implementation independent of optional external interpreters. Delegation is a process-level action — executing another interpreter — never a linkage dependency.
+- Build with GCC and Clang using a Make-based build system.
+- Enable strict compiler warnings and keep the codebase clean under AddressSanitizer and UndefinedBehaviorSanitizer.
+- Run continuous integration covering builds, tests, and sanitizer builds.
+- Handle text as UTF-8 and respect the process locale through POSIX facilities.
+- Require no setuid or setgid privileges and never run with unnecessary privileges.
 
 ## 4. Interactive Shell
 
@@ -41,16 +46,20 @@ DALL must provide a practical interactive command-line environment.
 
 Requirements:
 
-- Display a configurable command prompt.
+- Display a configurable command prompt. `PS1` sets the primary prompt and `PS2` the continuation prompt, which defaults to `> `. Both are plain strings customised through the environment or configuration. Bash-style prompt escapes such as `\u`, `\h`, and `\w` are not supported in v1.
 - Read and process user input.
 - Execute external commands.
 - Support native built-in commands.
 - Maintain the current working directory.
-- Support command history.
-- Support basic command-line editing.
-- Handle keyboard interrupts and terminal signals correctly.
-- Display useful error messages.
-- Return appropriate exit statuses.
+- Support in-memory command history for the current session only. DALL does not read or write a history file, does not support `HISTFILE`, and does not perform `!` history expansion.
+- Support Emacs-style command-line editing, including cursor and word movement, deletion, and `Ctrl-R` incremental search over the current session's history. vi editing mode and tab completion are not provided in v1.
+- Keep line editing multibyte-safe: never split a valid UTF-8 character, and never crash on an invalid byte sequence.
+- When standard input is not a terminal, run non-interactively: no prompt or line editing; commands are read from standard input and executed.
+- Handle keyboard interrupts and terminal signals correctly. In interactive mode, `SIGINT` aborts the current input line or the running foreground command and returns to the prompt without terminating the shell.
+- Restore terminal state after foreground commands exit, including when they are interrupted or terminate due to errors. Do not interfere with terminal features such as cursor movement, text selection, or keyboard input.
+- Display useful error messages that identify the failing construct without unnecessarily exposing environment contents.
+- Return appropriate exit statuses. External commands should preserve their exit statuses, while built-ins and shell operations should follow appropriate shell conventions.
+
 
 ## 5. Command Execution
 
