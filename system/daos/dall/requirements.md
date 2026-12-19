@@ -306,7 +306,9 @@ DALL must execute scripts with its native interpreter. The language is defined i
 
 ### Positional parameters
 
-- `$0` is the script name, `$1`–`$9` are the first nine arguments, and `shift` moves them.
+- `$0` is the shell name in interactive use, the script path when a script file is executed,
+  and the `name` operand after `-c` when a command string is used. `$1`–`$9` are the first
+  nine arguments, and `shift` moves them.
 - `"$@"` expands to the individual arguments; `"$*"` joins them with the first `IFS` character.
 - `$#` is the argument count.
 - Function calls temporarily replace the positional parameters with the function's arguments. The previous positional parameters are restored when the function returns.
