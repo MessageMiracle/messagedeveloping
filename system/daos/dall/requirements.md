@@ -301,32 +301,42 @@ Compatibility with existing shell scripts is an important project goal.
 
 ### POSIX-oriented compatibility
 
-DALL should prioritize commonly used POSIX shell syntax and behavior.
+POSIX shell behaviour is the dialect foundation. DALL must support commonly used POSIX shell syntax and semantics natively, within the features listed in §7.
 
-The objective is to support ordinary POSIX-oriented scripts natively, within the features implemented by DALL.
+The objective is to run ordinary POSIX-oriented scripts natively, without delegation.
 
 ### Selected Bash conveniences
 
-DALL may implement useful Bash features that improve everyday shell usage.
+DALL implements a small number of Bash conveniences that improve everyday use and do not conflict with POSIX behaviour. The current set is listed in §6 and §7: `source`, `local`, and `$'...'` quoting.
 
-However, these features should not compromise the simplicity of the native implementation.
+Where POSIX behaviour and a Bash convenience disagree, POSIX behaviour takes precedence.
 
 ### Advanced Bash compatibility
 
-DALL is not intended to be a complete Bash replacement.
+DALL is not a complete Bash replacement. Advanced Bash-specific features are handled by external Bash execution and are not implemented natively.
 
-Advanced Bash-specific features can be handled through external Bash execution.
+Examples:
 
-Examples include:
-
-- Bash arrays and associative arrays.
-- Advanced parameter expansion.
+- Arrays and associative arrays.
+- Bash-specific parameter expansion beyond the POSIX set.
 - Process substitution.
 - Bash-specific shell options.
-- Advanced job-control features.
+- Interactive job control and stopped-job management.
+- `[[ ... ]]`, arithmetic commands `(( ... ))`, `select`, `function` keyword definitions, and brace expansion.
 - Other unsupported Bash-specific syntax.
 
-These features do not need to be implemented natively in the initial versions.
+POSIX arithmetic expansion `$((...))` remains supported as specified in §7. It is distinct from the unsupported Bash-style arithmetic command `((...))`.
+
+When unsupported syntax appears in a natively interpreted script, DALL must report an error rather than guess at its meaning.
+
+### Distinguishing native from delegated execution
+
+Native interpretation and delegated execution are separate paths:
+
+- **Native:** DALL reads, parses, and executes the script itself. Supported syntax runs; unsupported syntax is an error.
+- **Delegated:** DALL executes another interpreter as a child process and hands it the script. DALL does not parse the script in that case.
+
+The two paths must be distinguishable by the user, both in behaviour and in error messages. DALL must never move from one path to the other partway through a script.
 
 ## 10. External Interpreter Delegation
 
@@ -334,22 +344,42 @@ DALL must support executing scripts through external interpreters.
 
 Examples:
 
-- `#!/bin/sh` — Use the configured POSIX-compatible shell interpreter.
+- `#!/bin/sh` — Use the interpreter specified by `/bin/sh`. On DAOS this will eventually be DALL itself; until then it remains the system shell.
 - `#!/bin/bash` — Use Bash.
-- `#!/usr/bin/env bash` — Resolve and execute Bash through the environment.
-- `bash script.sh` — Execute the script explicitly through Bash.
+- `#!/usr/bin/env bash` — Use `/usr/bin/env` to resolve Bash through `PATH`.
+- `bash script.sh` — Run the script explicitly through Bash, without DALL parsing.
 
 Bash must remain an optional dependency. Normal DALL operation must not require Bash.
 
+### Interpreter selection
+
+When DALL is asked to execute a script file, the interpreter is chosen in this order:
+
+1. An explicit interpreter invocation takes precedence. For example, `bash script.sh` is handled by Bash, and the script's shebang is not used for interpreter selection.
+2. Otherwise, use the script's shebang, if present.
+3. If there is no shebang, use DALL's native interpreter.
+4. If the shebang explicitly identifies DALL, use DALL's native interpreter.
+
+A shebang names the interpreter; it does not give DALL permission to substitute a different one. If the named interpreter is unavailable, DALL reports a clear error and does not fall back to another interpreter.
+
+Arguments specified after the interpreter name on the shebang line must be passed to that interpreter according to the system's shebang conventions.
+
 ### Delegation rules
 
-- Respect script shebangs when selecting an interpreter.
-- Explicit interpreter invocation must take precedence.
+- Respect the script's shebang when selecting an interpreter.
+- Explicit interpreter invocation takes precedence over the shebang.
 - Do not assume a script is compatible with DALL merely because it looks simple.
-- Do not switch interpreters halfway through script execution.
+- Do not switch interpreters partway through script execution. The decision is made once, before the script runs.
 - If a requested interpreter is unavailable, report a clear error.
-- If DALL encounters unsupported syntax in a natively interpreted script, report the error rather than silently switching interpreters.
-- Preserve the script's arguments, environment, working directory, standard input, output, and error streams when delegating execution.
+- If DALL encounters unsupported syntax in a natively interpreted script, report the error. DALL never silently switches to Bash.
+- Preserve the script's arguments, environment, working directory, and standard input, output, and error streams when delegating.
+
+### Scope of DALL's parsing
+
+- A delegated script is not parsed by DALL; its syntax is the interpreter's responsibility.
+- A natively interpreted script is parsed in full before execution, as described in §7, so unsupported syntax is reported before any command runs.
+- When DALL selects itself as the interpreter, the leading shebang line is treated as a comment and ignored by the native parser.
+- Code produced at runtime by `eval`, command substitution, or a sourced file is parsed when it is encountered, as described in §7.
 
 ## 11. Process Management
 
