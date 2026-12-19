@@ -718,6 +718,7 @@ Tests must cover:
 - Conditional statements, loops, functions, and `case`.
 - Variables, assignments, `export`, and `unset`.
 - Positional parameters and script arguments.
+- `getopts`, including option grouping, option arguments, and the `OPTIND` reset idiom.
 - Exit statuses, including `127`, `126`, `128 + n`, and syntax errors.
 - Shell options: `set -e`, `set -u`, `set -x`, and `set -f`.
 - `trap` and signal handling.
