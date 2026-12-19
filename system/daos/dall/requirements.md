@@ -543,6 +543,8 @@ DALL must manage shell variables and process environments correctly.
 - `unset` removes variables and their export attributes.
 - Pass the appropriate environment to child processes, including per-command variable assignments.
 - Do not expose DALL-internal state through child-process environments unless explicitly exported by the user.
+- Pass inherited variables such as `TERM` to child processes unchanged. DALL does
+  not set or override `TERM`.
 
 ### Command lookup
 
