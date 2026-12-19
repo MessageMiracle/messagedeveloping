@@ -829,6 +829,7 @@ The initial version does not include:
 - Automatic management of background jobs through login-shell or session-specific `SIGHUP` cleanup policies.
 - Bash, zsh, or fish compatibility modes.
 - A plugin system, built-in editor, file manager, or graphical configuration interface.
+- `readonly` and read-only variable semantics.
 
 These limitations apply to DALL's native implementation. Scripts that explicitly request another available interpreter may still use that interpreter's features through delegation, as described in §10.
 
