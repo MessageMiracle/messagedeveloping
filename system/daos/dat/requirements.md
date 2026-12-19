@@ -358,7 +358,8 @@ The initial implementation is considered successful when:
 1. DAT builds successfully with GCC and Clang.
 2. DAT runs on a Wayland session.
 3. DAT does not require X11 or XWayland.
-4. DAT launches the configured shell through a PTY.
+4. DAT launches the configured shell through a PTY, using `dall` by default on
+   DAOS.
 5. Shell input and output work correctly.
 6. Basic terminal emulation works.
 7. Common VT and xterm sequences are supported.
