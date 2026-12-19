@@ -628,25 +628,73 @@ Unsupported options must produce a clear error rather than being silently ignore
 
 ## 17. Compatibility and Testing
 
-DALL should be tested with common Linux command-line programs and shell workflows.
+DALL must be tested against common Linux command-line programs, shell scripts, and interactive workflows.
 
-Testing should include:
+### Tooling
 
-- Basic external commands.
-- Common built-ins.
-- Quoting and escaping.
-- Environment variables.
-- Variables and assignments.
-- Conditional statements.
-- Loops and functions.
-- Pipes and redirections.
-- Foreground and background processes.
-- Signal handling.
+- Build and test with both GCC and Clang.
+- Keep the codebase clean under strict compiler warnings.
+- Run the test suite under AddressSanitizer and UndefinedBehaviorSanitizer.
+- Run the test suite through continuous integration for every change.
+- Maintain automated regression tests for bugs discovered during development.
+
+### Functional coverage
+
+Tests must cover:
+
+- Lexical structure: quoting, escaping, line continuation, comments, and reserved words.
+- Word expansion: tilde, parameter, command substitution, arithmetic expansion, field splitting, pathname expansion, and quote removal.
+- Redirection, here-documents, file-descriptor handling, and pipelines.
+- Built-ins, including their failure modes and exit statuses.
+- Conditional statements, loops, functions, and `case`.
+- Variables, assignments, `export`, and `unset`.
+- Positional parameters and script arguments.
+- Exit statuses, including `127`, `126`, `128 + n`, and syntax errors.
+- Shell options: `set -e`, `set -u`, `set -x`, and `set -f`.
+- `trap` and signal handling.
+- Foreground and background execution, `$!`, `wait`, and child-process reaping.
+- Interactive line editing, `Ctrl-R` search, history, and prompt handling.
+- Non-interactive execution when standard input is not a terminal.
+- Invalid UTF-8 and multibyte character editing.
+- Configuration handling, including missing, unreadable, and invalid files.
+- Interpreter selection, shebang handling, and `ENOEXEC` fallback.
+- Error messages that identify the failing construct without unnecessarily exposing environment contents.
+- Interactions between features, including quoting with expansions, pipelines with redirections, and functions with positional parameters.
+
+### Compatibility testing
+
 - Simple POSIX-oriented scripts.
-- Scripts using supported Bash-style syntax.
-- Advanced Bash scripts through external delegation.
+- Scripts using the supported Bash conveniences.
+- Advanced Bash scripts executed through external interpreter delegation.
 - Interactive applications such as `vim`, `less`, and `htop`.
 - Programs that require normal terminal input and output.
+- Foreground applications that change terminal settings and restore them on exit.
+- Background processes and pipelines that terminate normally or receive signals.
+- Differential testing against a reference POSIX shell wherever practical.
+
+For differential testing, compare output, exit status, and observable behaviour for scripts that use features supported by both shells. Differences must be investigated and documented. Differences caused by intentionally unsupported features or documented implementation choices are not automatically failures.
+
+Interactive behaviour must be tested using a pseudo-terminal (PTY), not only through ordinary input and output redirection.
+
+### Benchmarks
+
+Benchmarks must measure and record:
+
+- Shell startup time.
+- Command parsing time.
+- Simple command execution overhead.
+- Pipeline overhead.
+- Memory usage.
+
+Each benchmark result must record:
+
+- Hardware information.
+- Compiler and compiler version.
+- Build flags.
+- Kernel version.
+- Relevant system information.
+
+No fixed performance pass or fail thresholds are defined at this stage.
 
 ## 18. Project Goals
 
