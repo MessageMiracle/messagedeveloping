@@ -434,20 +434,40 @@ Basic background execution, `$!`, `wait`, process groups, and child reaping rema
 
 ## 12. Input and Output
 
-DALL must support standard input, standard output, and standard error.
+DALL must support standard input, standard output, and standard error, along with shell-style redirection and pipelines.
 
-Requirements:
+### Redirection
 
-- Input redirection.
-- Output redirection.
-- Output appending.
-- Error redirection.
-- Combined output redirection.
-- Pipes between commands.
-- Correct file descriptor handling.
-- Preserve normal terminal behavior for interactive applications.
+- Input redirection `<`, output redirection `>`, and append redirection `>>`.
+- Error redirection `2>` and combined redirection `2>&1` and `>&2`.
+- Here-documents `<<` and `<<-`, including the expansion and delimiter rules described in §7.
+- File-descriptor duplication and closing using `n>&m`, `n>&-`, `n<&m`, and `n<&-`.
+- Redirections are applied from left to right.
+- Redirections are temporary and must be undone after the command completes. Built-ins and other commands executed inside DALL must not permanently alter the shell's own file descriptors.
+- A redirection that cannot be applied must fail the command with a non-zero status. The command itself must not run.
 
-External applications must be able to interact with the terminal normally.
+### Pipes
+
+- Connect commands using `|`, with all pipeline stages running concurrently.
+- Pipeline stages run in subshell environments, as described in §6.
+- Each stage receives the appropriate pipe as its standard input or standard output.
+- Unused pipe descriptors must be closed so that data flows correctly and end-of-file is delivered when appropriate.
+- Explicit redirections on a pipeline stage must be applied according to the normal left-to-right redirection rules.
+
+### File descriptors
+
+- Children must receive the file descriptors required by the command. Descriptors used internally by DALL must not leak into child processes.
+- The shell must close its own copies of pipe and redirection descriptors when they are no longer needed.
+- Standard input, standard output, and standard error are inherited from the shell when they are not redirected.
+- File descriptors must be managed carefully to avoid leaks and unintended access to pipes or files.
+
+### Terminal interaction
+
+- External applications must be able to interact with the terminal normally, including reading input, querying terminal dimensions, and controlling terminal settings.
+- Before running a foreground command, DALL must restore the terminal settings that existed before its line editing began.
+- DALL must not leave the terminal in a mode that interferes with a foreground application.
+- After a foreground command finishes, DALL must restore its own interactive line-editing mode before displaying the next prompt.
+- Terminal settings must be restored correctly even when a foreground command is interrupted or terminates due to an error.
 
 ## 13. Environment
 
