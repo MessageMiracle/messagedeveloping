@@ -205,8 +205,9 @@ External applications cannot override this destination.
 2. TGM Relay validates the webhook request using `TELEGRAM_WEBHOOK_SECRET`.
 3. TGM Relay checks that the update belongs to the configured `TELEGRAM_CHAT_ID`.
 4. TGM Relay excludes messages sent by its own bot to prevent message loops.
-5. TGM Relay sends the original Telegram update JSON unchanged to every configured delegate in `DELEGATES`.
-6. If a delegate request fails, TGM Relay ignores the failure, continues with the remaining delegates, and never retries.
+5. TGM Relay responds to Telegram with HTTP 200 before delegating, so that Telegram does not redeliver the update.
+6. TGM Relay sends the original Telegram update object, unmodified, inside a DA request payload to every configured delegate in `DELEGATES`.
+7. If a delegate request fails, TGM Relay ignores the failure, continues with the remaining delegates, and never retries.
 
 ### 7.2 Outgoing Text Messages
 
