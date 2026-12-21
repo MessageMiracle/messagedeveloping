@@ -140,14 +140,22 @@ TGM Relay receives Telegram updates through the `/webhook` endpoint.
 
 ### 5.3 Delegation
 
-TGM Relay forwards eligible incoming Telegram updates to every configured delegate in `DELEGATES`.
+TGM Relay forwards eligible incoming Telegram updates to every configured delegate in `DELEGATES`, using the DA Ecosystem Protocol.
 
-- Each delegate receives the original Telegram update JSON exactly as received from Telegram.
-- TGM Relay must not normalize, modify, or wrap the update JSON.
+- Delegation is a DA JSON request sent with `POST` to the delegate's configured `url`.
+- The `url` is the complete delegate endpoint, including its path. TGM Relay must not append a path to it.
+- Each delegate receives the original Telegram update object inside the DA request `payload` field.
+- The Telegram update object must be forwarded verbatim. TGM Relay must not modify, normalize, rename, or omit any field.
+- The DA `action` for delegated updates is `incoming_update`.
+- The DA `request_id` must be the Telegram `update_id`, converted to a string.
+- TGM Relay must not wrap the update in any structure other than the DA request envelope.
 - Each delegate entry must contain a `url` and may contain an optional `token`.
 - If a delegate has a `token`, TGM Relay sends it as a Bearer token in the Authorization header.
 - If a delegate has no `token`, TGM Relay sends the request without an Authorization header.
 - TGM Relay must attempt delivery to every configured delegate independently. A failure at one delegate must not prevent attempts to the others.
+- TGM Relay must not retry a failed delegate request.
+- TGM Relay must apply a timeout to each delegate request and must not wait indefinitely.
+- TGM Relay must ignore the delegate's DA response. An ACK or NACK does not change relay behaviour.
 - If `DELEGATES` is empty or not configured, no delegation occurs. Incoming messages are still received and filtered.
 
 ## 6. Send API — Outgoing Messages
