@@ -117,17 +117,18 @@ This endpoint receives native Telegram Bot API webhook updates.
 
 It is not an external application API.
 
-### 5.2 Message Filtering
+### 5.2 Incoming Telegram Updates
 
-TGM Relay must:
+TGM Relay receives Telegram updates through the `/webhook` endpoint.
 
-1. Accept messages belonging to the configured `TELEGRAM_CHAT_ID`.
-2. Ignore messages from other chats.
-3. Ignore messages sent by the configured bot itself to prevent message loops.
-4. Allow messages from other users and other bots in the configured chat.
-5. Process eligible messages without storing conversation history.
-
-The configured destination chat can be a private chat, group, supergroup, or channel, provided the bot has the necessary permissions.
+- TGM Relay must validate incoming webhook requests using `TELEGRAM_WEBHOOK_SECRET`.
+- TGM Relay must only process updates from the configured `TELEGRAM_CHAT_ID`.
+- TGM Relay must ignore messages sent by the configured Telegram bot itself to prevent message loops.
+- TGM Relay must process both `message` and `channel_post` updates.
+- TGM Relay must forward eligible updates to all configured delegates as described in Section 5.3.
+- The original Telegram update JSON must be preserved exactly when forwarding it to delegates.
+- TGM Relay must ignore unsupported update types.
+- TGM Relay must not modify or normalize the original Telegram update JSON.
 
 ### 5.3 Delegation
 
