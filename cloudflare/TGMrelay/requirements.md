@@ -64,6 +64,11 @@ TGM Relay must implement the DA communication conventions, including:
 - Request ID handling.
 - Service metadata through `/meta`.
 
+Additional service identification requirements:
+
+- `/meta` must identify the service with the service name `tgm-relay`.
+- Every ACK or NACK response from `/api` and `/raw` must include `responder_id: "tgm-relay/default"`.
+
 ### 3.3 DA Service Field
 
 TGM Relay does not use the DA `service` field or `X-DA-Service` header.
