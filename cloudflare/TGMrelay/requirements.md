@@ -129,6 +129,7 @@ Binding configuration:
 binding = "DA_WRITE_TOKEN"
 store_id = "<STORE_ID>"
 secret_name = "DA_WRITE_TOKEN"
+```
 
 ## 5. Telegram Webhook — Incoming Messages
 
