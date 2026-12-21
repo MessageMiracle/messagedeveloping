@@ -158,13 +158,18 @@ This endpoint receives native Telegram Bot API webhook updates.
 
 It is not an external application API.
 
-The Telegram webhook must be registered once per deployment, using the `setWebhook` method with:
+The webhook must be registered once per deployment. TGM Relay performs the registration itself through the `register_webhook` action on `/api`, so that the webhook URL, secret, and allowed update types always match the deployment configuration.
+
+Registration must use:
 
 - `url` set to the deployment's `/webhook` endpoint over HTTPS.
 - `secret_token` set to `TELEGRAM_WEBHOOK_SECRET`.
 - `allowed_updates` set to `["message", "channel_post"]`.
 
-The webhook must be re-registered whenever the endpoint URL or `TELEGRAM_WEBHOOK_SECRET` changes.
+- TGM Relay must never accept a webhook URL from the request.
+- Registration must be idempotent. Calling it again replaces the existing registration.
+- Registration must not discard pending updates.
+- The webhook must be re-registered whenever the endpoint URL or `TELEGRAM_WEBHOOK_SECRET` changes.
 
 ### 5.2 Incoming Telegram Updates
 
@@ -243,6 +248,16 @@ TGM Relay uses the configured Telegram bot to send the uploaded file to the conf
 All outgoing messages and files must be sent to the configured `TELEGRAM_CHAT_ID`.
 
 External applications cannot override this destination.
+
+### 6.4 Deployment Action
+
+`/api` also supports one deployment action:
+
+- `register_webhook` — Register the Telegram webhook for this deployment.
+
+- The action takes no parameters. The webhook URL, secret, and allowed update types come from the deployment configuration only.
+- The action must be authenticated like every other `/api` request.
+- The action must be idempotent.
 
 ## 7. Message Flow
 
