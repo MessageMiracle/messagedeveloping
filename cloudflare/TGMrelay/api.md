@@ -174,15 +174,26 @@ The response includes the original `request_id`.
 
 ## 7. Service Metadata — GET /meta
 
-External applications can use this endpoint to retrieve TGM Relay service metadata.
+TGM Relay reports its identity through this endpoint.
 
 **Method:** `GET`
-
 **Path:** `/meta`
+**Authentication:** none
 
-The endpoint follows the metadata response format defined by the DA Ecosystem Protocol.
+`/meta` is read-only and does not require a Bearer token.
 
-The exact metadata fields and authentication requirement will be finalized before implementation.
+### 7.1 Response
+
+The response is a plain JSON object as defined by the DA Ecosystem Protocol. It
+is not a DA ACK or NACK response.
+
+```json
+{
+  "service_name": "tgm-relay",
+  "instance_id": "default",
+  "app_version": "1.0.0",
+  "protocol_version": "v1"
+}
 
 ## 8. Incoming Telegram Messages — POST /webhook
 
