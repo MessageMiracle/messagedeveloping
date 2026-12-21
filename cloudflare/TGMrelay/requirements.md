@@ -112,6 +112,9 @@ Set with `wrangler secret put` and available as Worker bindings.
 - `DELEGATES` — JSON array configuring external applications that receive incoming Telegram updates. Each entry contains a required `url` and an optional `token`. The `url` is a complete HTTPS endpoint, including its path. TGM Relay must reject entries with a missing or non-HTTPS `url`.
 
 `DELEGATES` is a secret because its entries may contain delegate tokens.
+`TELEGRAM_WEBHOOK_SECRET` must contain only `A-Z`, `a-z`, `0-9`, `_`, and `-`,
+and must be between 1 and 256 characters. Telegram enforces this restriction on
+the `secret_token` value.
 
 ### 4.3 Security Requirements
 
