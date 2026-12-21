@@ -136,6 +136,16 @@ This endpoint receives native Telegram Bot API webhook updates.
 
 It is not an external application API.
 
+The Telegram webhook must be registered once per deployment, using the
+`setWebhook` method with:
+
+- `url` set to the deployment's `/webhook` endpoint over HTTPS.
+- `secret_token` set to `TELEGRAM_WEBHOOK_SECRET`.
+- `allowed_updates` set to `["message", "channel_post"]`.
+
+The webhook must be re-registered whenever the endpoint URL or
+`TELEGRAM_WEBHOOK_SECRET` changes.
+
 ### 5.2 Incoming Telegram Updates
 
 TGM Relay receives Telegram updates through the `/webhook` endpoint.
