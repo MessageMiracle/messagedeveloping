@@ -64,13 +64,18 @@ TGM Relay must implement the DA communication conventions, including:
 - Request ID handling.
 - Service metadata through `/meta`.
 
+Request ID handling means:
+
+- TGM Relay must echo the received request ID in its response.
+- TGM Relay must not store request IDs.
+- TGM Relay must not perform request deduplication.
+
 Additional service identification requirements:
 
 - `/meta` must identify the service with the service name `tgm-relay`.
 - Every ACK or NACK response from `/api` and `/raw` must include `responder_id: "tgm-relay/default"`.
 
-TGM Relay must also use the DA request format when forwarding incoming
-Telegram updates to delegates, as defined in Section 5.3.
+TGM Relay must also use the DA request format when forwarding incoming Telegram updates to delegates, as defined in Section 5.3.
 
 ### 3.3 DA Service Field
 
@@ -94,6 +99,8 @@ TGM Relay provides these endpoints:
 
 The `/webhook` endpoint is separate from the DA protocol because Telegram sends updates using its own native webhook format.
 
+Wire formats, request headers, payload fields, error codes, and size limits are defined in `api.md`.
+
 ## 4. Configuration and Authentication
 
 ### 4.1 Plain Variables
@@ -112,9 +119,7 @@ Set with `wrangler secret put` and available as Worker bindings.
 
 `DELEGATES` is a secret because its entries may contain delegate tokens.
 
-`TELEGRAM_WEBHOOK_SECRET` must contain only `A-Z`, `a-z`, `0-9`, `_`, and `-`,
-and must be between 1 and 256 characters. Telegram enforces this restriction on
-the `secret_token` value.
+`TELEGRAM_WEBHOOK_SECRET` must contain only `A-Z`, `a-z`, `0-9`, `_`, and `-`, and must be between 1 and 256 characters. Telegram enforces this restriction on the `secret_token` value.
 
 ### 4.3 Secrets Store
 
@@ -131,6 +136,16 @@ store_id = "<STORE_ID>"
 secret_name = "DA_WRITE_TOKEN"
 ```
 
+`DA_WRITE_TOKEN` is read asynchronously with `await env.DA_WRITE_TOKEN.get()`.
+
+### 4.4 Security Requirements
+
+1. Never expose secrets in responses, source code, or logs.
+2. Validate Bearer authentication for external write requests using `DA_WRITE_TOKEN`.
+3. Validate Telegram webhook requests using Telegram's webhook secret token.
+4. Use HTTPS for external communication.
+5. When a delegate has a `token`, send it as a Bearer token in the Authorization header. If no token is configured, send the request without an Authorization header.
+
 ## 5. Telegram Webhook — Incoming Messages
 
 ### 5.1 Endpoint
@@ -143,25 +158,25 @@ This endpoint receives native Telegram Bot API webhook updates.
 
 It is not an external application API.
 
-The Telegram webhook must be registered once per deployment, using the
-`setWebhook` method with:
+The Telegram webhook must be registered once per deployment, using the `setWebhook` method with:
 
 - `url` set to the deployment's `/webhook` endpoint over HTTPS.
 - `secret_token` set to `TELEGRAM_WEBHOOK_SECRET`.
 - `allowed_updates` set to `["message", "channel_post"]`.
 
-The webhook must be re-registered whenever the endpoint URL or
-`TELEGRAM_WEBHOOK_SECRET` changes.
+The webhook must be re-registered whenever the endpoint URL or `TELEGRAM_WEBHOOK_SECRET` changes.
 
 ### 5.2 Incoming Telegram Updates
 
 TGM Relay receives Telegram updates through the `/webhook` endpoint.
 
 - TGM Relay must validate incoming webhook requests using `TELEGRAM_WEBHOOK_SECRET`.
+- TGM Relay must reject webhook requests with a missing or invalid secret using HTTP 401.
 - TGM Relay must only process updates from the configured `TELEGRAM_CHAT_ID`.
 - TGM Relay must ignore messages sent by the configured Telegram bot itself to prevent message loops.
 - TGM Relay must process both `message` and `channel_post` updates.
 - TGM Relay must ignore all other update types.
+- TGM Relay must respond with HTTP 200 for updates it ignores.
 - TGM Relay must forward eligible updates to all configured delegates as described in Section 5.3.
 - The original Telegram update object must be forwarded verbatim inside the DA request `payload` field.
 - TGM Relay must not modify, normalize, rename, or omit any field of the original Telegram update object. It may only place the object, unchanged, inside the DA request envelope.
@@ -185,6 +200,7 @@ TGM Relay forwards eligible incoming Telegram updates to every configured delega
 - TGM Relay must not retry a failed delegate request.
 - TGM Relay must apply a timeout to each delegate request and must not wait indefinitely.
 - TGM Relay must ignore the delegate's DA response. An ACK or NACK does not change relay behaviour.
+- If `DELEGATES` cannot be parsed, TGM Relay must log an error, skip delegation, and continue serving `/api` and `/raw`.
 - If `DELEGATES` is empty or not configured, no delegation occurs. Incoming messages are still received and filtered.
 
 ## 6. Send API — Outgoing Messages
@@ -220,6 +236,8 @@ The request body contains the raw binary file data. Request headers provide the 
 
 TGM Relay uses the configured Telegram bot to send the uploaded file to the configured destination chat.
 
+- TGM Relay must reject a request whose body exceeds the action's limit without buffering the entire body in memory.
+
 ### 6.3 Destination
 
 All outgoing messages and files must be sent to the configured `TELEGRAM_CHAT_ID`.
@@ -252,6 +270,16 @@ External applications cannot override this destination.
 3. TGM Relay processes the requested file action.
 4. TGM Relay uses the configured Telegram bot to send the file to the configured chat.
 5. TGM Relay returns a DA response.
+
+### 7.4 Group Migration
+
+When a group is upgraded to a supergroup, its chat ID changes and the configured `TELEGRAM_CHAT_ID` becomes invalid.
+
+- TGM Relay must not store or follow the new chat ID.
+- When Telegram reports the migration in an error response, TGM Relay must include the new chat ID in the NACK `message`.
+- The operator must update `TELEGRAM_CHAT_ID` and redeploy.
+
+While the configured chat ID is stale, incoming updates are ignored and outgoing requests fail.
 
 ## 8. Scope Limitations
 
