@@ -1,5 +1,17 @@
 # TGM Relay — Requirements
 
+## Rules for LLM
+
+1. **Highest Priority:** This document is the primary authority for all TGM Relay project requirements. Always follow it when designing, writing, modifying, or reviewing project code.
+2. **DA Protocol Reference:** The DA Ecosystem Protocol Specification is an essential reference for this project. Read and follow the specification at:
+
+   https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/da-system-protocol.md
+
+3. **Protocol Compliance:** Do not invent, redefine, or unnecessarily modify DA protocol conventions. Follow the specification for authentication, request formats, response formats, endpoints, and other shared protocol rules.
+4. **Project-Specific Requirements:** This document defines TGM Relay's specific behavior and requirements. The DA protocol defines common communication conventions, while TGM Relay defines its own actions and payloads.
+5. **No Unapproved Complexity:** Do not introduce unnecessary features, services, databases, dependencies, or architectural complexity.
+6. **Clarification:** If a requirement is unclear or contradictory, ask the human before making assumptions that affect the architecture or behavior.
+
 ## 1. Project Purpose
 
 TGM Relay (Telegram Message Relay) is a lightweight Cloudflare Worker service that relays messages between a designated Telegram chat and external applications through HTTP.
@@ -19,59 +31,77 @@ TGM Relay is a transport service. It does not implement application-specific bus
 4. Do not store conversation history or require a database.
 5. Do not implement AI or application-specific business logic.
 6. Each deployment uses exactly one Telegram bot and one configured destination chat.
-7. Do not allow external applications to choose a different bot or destination chat.
+7. External applications cannot choose a different bot or destination chat.
 
 ## 3. Runtime and Protocol
 
 ### 3.1 Runtime
 
-- Cloudflare Workers.
-- Telegram Bot API.
-- HTTPS for external communication.
+- Runtime: Cloudflare Workers.
+- Telegram integration: Telegram Bot API.
+- External communication: HTTPS.
 
 ### 3.2 DA Ecosystem Protocol
 
-TGM Relay must follow the DA Ecosystem Protocol for its external service API.
+TGM Relay must follow the DA Ecosystem Protocol Specification:
+
+https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/da-system-protocol.md
+
+The LLM must read this document when implementing DA-related functionality. Do not rely only on summaries or assumptions about the protocol.
+
+TGM Relay configuration:
 
 - Service name: `tgm-relay`
 - Protocol version: `v1`
 - Responder ID: `tgm-relay/default`
 
+TGM Relay must implement the DA communication conventions, including:
+
+- Bearer token authentication.
+- `/api` JSON request format.
+- `/raw` binary request format.
+- DA ACK/NACK response format.
+- Request ID handling.
+- Service metadata through `/meta`.
+
+### 3.3 DA Service Field
+
+TGM Relay does not use the DA `service` field or `X-DA-Service` header.
+
+- TGM Relay must not require them.
+- TGM Relay must not validate them.
+- TGM Relay must not use them for routing or application logic.
+- They may be present or absent; TGM Relay ignores them.
+
+This does not change how external DA gateways handle their own routing.
+
+### 3.4 Endpoint Responsibilities
+
 TGM Relay provides these endpoints:
 
-- `POST /api` — JSON requests.
-- `POST /raw` — binary data requests.
-- `GET /meta` — service metadata.
+- `POST /api` — JSON-based requests, such as sending text messages.
+- `POST /raw` — Binary data requests, such as uploading images and documents.
+- `GET /meta` — Service metadata.
+- `POST /webhook` — Native Telegram webhook endpoint.
 
-The `/api` and `/raw` endpoints follow the DA protocol conventions.
-
-TGM Relay must completely ignore the DA `service` field and `X-DA-Service` header. They are not required, validated, or used by TGM Relay. They may be present or absent.
-
-### 3.3 Endpoint Responsibilities
-
-- `/api` handles JSON-based requests, such as sending text messages.
-- `/raw` handles binary data, such as uploading images and documents.
-- `/meta` provides service metadata.
-
-Telegram's `/webhook` endpoint is separate from the DA protocol because Telegram sends updates using its own native webhook format.
+The `/webhook` endpoint is separate from the DA protocol because Telegram sends updates using its own native webhook format.
 
 ## 4. Configuration and Authentication
 
 Each deployment must be configured with:
 
 - `TELEGRAM_BOT_TOKEN` — Telegram bot token.
-- `TELEGRAM_CHAT_ID` — The configured destination chat ID.
+- `TELEGRAM_CHAT_ID` — Configured destination chat ID.
 - `API_SECRET` — Bearer authentication secret for external API requests.
 - `TELEGRAM_WEBHOOK_SECRET` — Secret used to validate Telegram webhook requests.
 - `DELEGATE_URL` — Optional external application endpoint for incoming messages.
-- Delegate authentication configuration, if required.
 
 Security requirements:
 
-1. Secrets must never be exposed in responses, source code, or logs.
-2. External API requests must use Bearer authentication.
-3. Telegram webhook requests must be validated using Telegram's webhook secret token.
-4. External communication must use HTTPS.
+1. Never expose secrets in responses, source code, or logs.
+2. Validate Bearer authentication for external DA API requests.
+3. Validate Telegram webhook requests using Telegram's webhook secret token.
+4. Use HTTPS for external communication.
 
 ## 5. Telegram Webhook — Incoming Messages
 
@@ -105,7 +135,7 @@ If `DELEGATE_URL` is configured, TGM Relay forwards eligible incoming messages t
 - TGM Relay acts as a DA client when sending delegated requests.
 - If `DELEGATE_URL` is not configured, incoming messages are still received and filtered, but no delegation occurs.
 
-The exact delegated request action and payload format are defined in `api.md`.
+The exact delegated request action and payload format must be defined in `api.md`.
 
 ## 6. Send API — Outgoing Messages
 
@@ -115,7 +145,7 @@ External applications send JSON requests to:
 
 `POST /api`
 
-This endpoint follows the DA request envelope and Bearer authentication conventions.
+This endpoint follows the DA JSON request format and Bearer authentication conventions.
 
 Initially, it supports:
 
@@ -129,7 +159,7 @@ External applications upload binary data to:
 
 `POST /raw`
 
-This endpoint follows the DA raw data request conventions.
+This endpoint follows the DA raw data request conventions and Bearer authentication.
 
 Initially, it supports:
 
@@ -154,7 +184,7 @@ External applications cannot override this destination.
 2. Telegram delivers the update to `POST /webhook`.
 3. TGM Relay validates the webhook request.
 4. TGM Relay checks the chat ID and excludes messages sent by its own bot.
-5. If `DELEGATE_URL` is configured, TGM Relay forwards the eligible message to the external application.
+5. If `DELEGATE_URL` is configured, TGM Relay forwards the eligible message to the external application using the DA protocol.
 
 ### 7.2 Outgoing Text Messages
 
@@ -166,7 +196,7 @@ External applications cannot override this destination.
 ### 7.3 Outgoing Files
 
 1. An external application uploads binary data to `POST /raw`.
-2. TGM Relay validates authentication and the request metadata.
+2. TGM Relay validates authentication and request metadata.
 3. TGM Relay processes the requested file action.
 4. TGM Relay uses the configured Telegram bot to send the file to the configured chat.
 5. TGM Relay returns a DA response.
