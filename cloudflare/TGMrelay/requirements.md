@@ -133,6 +133,7 @@ TGM Relay receives Telegram updates through the `/webhook` endpoint.
 - TGM Relay must only process updates from the configured `TELEGRAM_CHAT_ID`.
 - TGM Relay must ignore messages sent by the configured Telegram bot itself to prevent message loops.
 - TGM Relay must process both `message` and `channel_post` updates.
+- TGM Relay must ignore all other update types.
 - TGM Relay must forward eligible updates to all configured delegates as described in Section 5.3.
 - The original Telegram update object must be forwarded verbatim inside the DA request `payload` field.
 - TGM Relay must not modify, normalize, rename, or omit any field of the original Telegram update object. It may only place the object, unchanged, inside the DA request envelope.
