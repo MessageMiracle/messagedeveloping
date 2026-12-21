@@ -230,9 +230,10 @@ TGM Relay sends the uploaded file to the configured Telegram chat.
 | `send_photo` | `sendPhoto` | `.jpg`, `.jpeg`, `.png` | 10 MB |
 | `send_document` | `sendDocument` | any extension | 50 MB |
 
-- The size limit is checked against `Content-Length` when that header is present.
+- The size limit is checked against `Content-Length` before the body is read.
+- A request exceeding the limit is rejected with `payload_too_large` and HTTP `413`. The body is not read, processed, or forwarded.
+- An oversized upload is never silently accepted. A NACK is always returned.
 - Telegram's own rejection is the backstop for requests without `Content-Length`.
-- A body exceeding the limit is rejected with `payload_too_large` and HTTP `413`.
 - An empty body is rejected with `invalid_payload`.
 - File content is not inspected. TGM Relay relies on the filename extension and on Telegram's own validation.
 - A caption longer than 1024 characters is rejected with `invalid_payload`.
@@ -421,8 +422,7 @@ curl -sS "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 {
   "url": "https://tgm-relay.example.workers.dev/webhook",
   "secret_token": "$TELEGRAM_WEBHOOK_SECRET",
-  "allowed_updates": ["message", "channel_post"],
-  "drop_pending_updates": true
+  "allowed_updates": ["message", "channel_post"]
 }
 EOF
 ```
@@ -444,14 +444,15 @@ Check that:
 `getWebhookInfo` does not return `secret_token`. If the secret is wrong, every
 webhook request is rejected with HTTP `401` and the relay appears unreachable.
 
-`drop_pending_updates: true` discards updates queued while the webhook was
-unregistered. Omit it when re-registering an existing deployment.
+`drop_pending_updates` is never sent. Pending updates are not discarded, so that
+a re-registration cannot silently drop messages that arrived while the webhook
+was unreachable.
 
 ## 9. Responses and Errors
 
 ### 9.1 ACK
 
-Every successful `/api` and `/raw` request returns a DA ACK.
+Every successful `/api` and `/raw` request returns a DA ACK with HTTP `200`.
 
 ```json
 {
@@ -550,3 +551,6 @@ External applications should:
 
 TGM Relay always sends outgoing messages and files to its configured Telegram
 destination.
+
+TGM Relay does not send CORS headers. It is intended for server-to-server use,
+and browser-based clients are not supported.
