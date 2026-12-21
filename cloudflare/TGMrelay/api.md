@@ -173,17 +173,63 @@ The endpoint follows the metadata response format defined by the DA Ecosystem Pr
 
 The exact metadata fields and authentication requirement will be finalized before implementation.
 
-## 8. Incoming Telegram Messages
+## 8. Incoming Telegram Messages — POST /webhook
 
 TGM Relay receives incoming Telegram updates through its native webhook endpoint:
 
 `POST /webhook`
 
-This endpoint is configured with Telegram and is not intended for external applications to call directly.
+This endpoint is configured with Telegram and is not intended for external
+applications to call directly. It is not a DA endpoint.
 
-If the operator configures a delegate application, TGM Relay can forward eligible incoming messages to that application using the DA Ecosystem Protocol.
+### 8.1 Webhook Authentication
 
-The exact delegated action, request payload, media handling, and delegate authentication will be documented in a later revision.
+Telegram sends the configured secret in the `X-Telegram-Bot-Api-Secret-Token`
+header. TGM Relay rejects requests whose header does not match
+`TELEGRAM_WEBHOOK_SECRET`.
+
+| Condition | Response |
+|---|---|
+| Missing or invalid secret header | `401` |
+| Update belongs to another chat | `200`, ignored |
+| Update sent by the relay's own bot | `200`, ignored |
+| Unsupported update type | `200`, ignored |
+| Eligible update | `200`, then delegation runs |
+
+TGM Relay responds `200` before delegate requests complete, so Telegram does not
+redeliver the update. Ignored updates should be logged for diagnosis.
+
+### 8.2 Eligible Updates
+
+TGM Relay processes `message` and `channel_post` updates. All other update types
+are ignored.
+
+### 8.3 Delegation Request
+
+Each eligible update is forwarded to every configured delegate as a DA JSON request.
+
+**Method:** `POST`
+**URL:** the delegate's configured `url`, used as-is
+**Content-Type:** `application/json`
+**Authorization:** `Bearer <delegate token>`, omitted when the delegate has no `token`
+
+```json
+{
+  "version": "v1",
+  "type": "request",
+  "request_id": "812345678",
+  "action": "incoming_update",
+  "payload": {
+    "update_id": 812345678,
+    "message": {
+      "message_id": 42,
+      "date": 1766000000,
+      "chat": { "id": -1001234567890, "type": "supergroup", "title": "..." },
+      "from": { "id": 1234567, "is_bot": false, "first_name": "..." },
+      "text": "Hello"
+    }
+  }
+}
 
 ## 9. Error Handling
 
