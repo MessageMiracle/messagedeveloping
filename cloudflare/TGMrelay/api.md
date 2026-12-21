@@ -113,6 +113,7 @@ Requests follow the DA JSON request envelope.
 | Action | Description |
 |---|---|
 | `send_message` | Send a text message to the configured Telegram chat. |
+| `register_webhook` | Register the Telegram webhook for this deployment. |
 
 ### 5.4 Payload — send_message
 
@@ -144,6 +145,45 @@ ACK payload:
   "payload": { "message_id": 42 }
 }
 ```
+
+### 5.6 Deployment Action — register_webhook
+
+Registers the Telegram webhook for this deployment. Call it once after deploying
+the Worker, and again whenever the endpoint URL or `TELEGRAM_WEBHOOK_SECRET`
+changes.
+
+```json
+{
+  "version": "v1",
+  "type": "request",
+  "request_id": "register-001",
+  "action": "register_webhook",
+  "payload": {}
+}
+```
+
+- The payload must be empty. A payload containing a `url` field is rejected with `invalid_payload`.
+- The webhook URL, secret, and allowed update types come from the deployment configuration only.
+- The action is idempotent. Calling it again replaces the existing registration.
+- Pending updates are not discarded.
+- The action is authenticated with the same Bearer token as every other `/api` request.
+
+ACK payload:
+
+```json
+{
+  "type": "ack",
+  "request_id": "register-001",
+  "responder_id": "tgm-relay/default",
+  "payload": {
+    "webhook_url": "https://tgm-relay.example.workers.dev/webhook",
+    "allowed_updates": ["message", "channel_post"]
+  }
+}
+```
+
+If `TELEGRAM_WEBHOOK_SECRET` does not satisfy Telegram's character rules,
+registration fails with `internal_error` and a message naming the variable.
 
 ## 6. Upload Files — POST /raw
 
@@ -368,8 +408,11 @@ still validated and filtered.
 
 ### 8.8 Webhook Registration
 
-Registration is a one-off operator action. TGM Relay does not expose an endpoint
-that registers the webhook.
+Registration is performed by TGM Relay itself. After deploying, call `/api` once
+with `action: "register_webhook"` (see Section 5.6).
+
+The manual `setWebhook` call below is a fallback for when the relay cannot reach
+the Telegram API or the deployment secrets are not configured yet.
 
 ```bash
 curl -sS "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
@@ -424,7 +467,7 @@ Every successful `/api` and `/raw` request returns a DA ACK.
 | `type` | `"ack"` |
 | `request_id` | The `request_id` from the request, unchanged |
 | `responder_id` | `"tgm-relay/default"` |
-| `payload` | Action result. `send_message`, `send_photo`, and `send_document` return `{"message_id": <integer>}` |
+| `payload` | Action result. `send_message`, `send_photo`, and `send_document` return `{"message_id": <integer>}`. `register_webhook` returns `{"webhook_url": <string>, "allowed_updates": [<string>]}` |
 
 ### 9.2 NACK
 
