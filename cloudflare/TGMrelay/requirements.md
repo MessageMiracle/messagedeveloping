@@ -69,6 +69,9 @@ Additional service identification requirements:
 - `/meta` must identify the service with the service name `tgm-relay`.
 - Every ACK or NACK response from `/api` and `/raw` must include `responder_id: "tgm-relay/default"`.
 
+TGM Relay must also use the DA request format when forwarding incoming
+Telegram updates to delegates, as defined in Section 5.3.
+
 ### 3.3 DA Service Field
 
 TGM Relay does not use the DA `service` field or `X-DA-Service` header.
@@ -98,7 +101,7 @@ Each deployment must be configured with:
 - `TELEGRAM_BOT_TOKEN` — Telegram bot token.
 - `TELEGRAM_CHAT_ID` — Configured destination chat ID.
 - `TELEGRAM_WEBHOOK_SECRET` — Secret used to validate Telegram webhook requests.
-- `DELEGATES` — JSON array configuring external applications that receive incoming Telegram updates. Each entry contains a required `url` and an optional `token`.
+- `DELEGATES` — JSON array configuring external applications that receive incoming Telegram updates. Each entry contains a required `url` and an optional `token`. The `url` is a complete HTTPS endpoint, including its path. TGM Relay must reject entries with a missing or non-HTTPS `url`.
 - `secret_store` — Cloudflare secret store binding. It contains:
   - `DA_WRITE_TOKEN` — Bearer token used to authenticate incoming external write requests to `/api` and `/raw`.
 
