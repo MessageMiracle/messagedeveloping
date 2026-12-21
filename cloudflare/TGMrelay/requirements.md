@@ -92,16 +92,18 @@ Each deployment must be configured with:
 
 - `TELEGRAM_BOT_TOKEN` — Telegram bot token.
 - `TELEGRAM_CHAT_ID` — Configured destination chat ID.
-- `API_SECRET` — Bearer authentication secret for external API requests.
 - `TELEGRAM_WEBHOOK_SECRET` — Secret used to validate Telegram webhook requests.
-- `DELEGATE_URL` — Optional external application endpoint for incoming messages.
+- `secret_store` — Cloudflare secret store binding. It contains the following items:
+  - `DA_WRITE_TOKEN` — Bearer token used to authenticate incoming external write requests to `/api` and `/raw`.
+  - `DELEGATES` — JSON array configuring external applications that receive incoming Telegram updates. Each entry contains a required `url` and an optional `token`.
 
 Security requirements:
 
 1. Never expose secrets in responses, source code, or logs.
-2. Validate Bearer authentication for external DA API requests.
+2. Validate Bearer authentication for external write requests using `DA_WRITE_TOKEN`.
 3. Validate Telegram webhook requests using Telegram's webhook secret token.
 4. Use HTTPS for external communication.
+5. When a delegate has a `token`, send it as a Bearer token in the Authorization header. If no token is configured, send the request without an Authorization header.
 
 ## 5. Telegram Webhook — Incoming Messages
 
