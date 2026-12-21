@@ -102,27 +102,33 @@ Set in the Worker configuration. These are not secret.
 
 - `TELEGRAM_CHAT_ID` — Configured destination chat ID.
 
-### 4.2 Secrets
+### 4.2 Worker Secrets
 
 Set with `wrangler secret put` and available as Worker bindings.
 
 - `TELEGRAM_BOT_TOKEN` — Telegram bot token.
 - `TELEGRAM_WEBHOOK_SECRET` — Secret used to validate Telegram webhook requests.
-- `DA_WRITE_TOKEN` — Bearer token used to authenticate incoming external write requests to `/api` and `/raw`.
 - `DELEGATES` — JSON array configuring external applications that receive incoming Telegram updates. Each entry contains a required `url` and an optional `token`. The `url` is a complete HTTPS endpoint, including its path. TGM Relay must reject entries with a missing or non-HTTPS `url`.
 
 `DELEGATES` is a secret because its entries may contain delegate tokens.
+
 `TELEGRAM_WEBHOOK_SECRET` must contain only `A-Z`, `a-z`, `0-9`, `_`, and `-`,
 and must be between 1 and 256 characters. Telegram enforces this restriction on
 the `secret_token` value.
 
-### 4.3 Security Requirements
+### 4.3 Secrets Store
 
-1. Never expose secrets in responses, source code, or logs.
-2. Validate Bearer authentication for external write requests using `DA_WRITE_TOKEN`.
-3. Validate Telegram webhook requests using Telegram's webhook secret token.
-4. Use HTTPS for external communication.
-5. When a delegate has a `token`, send it as a Bearer token in the Authorization header. If no token is configured, send the request without an Authorization header.
+`DA_WRITE_TOKEN` is stored in the account Secrets Store and bound to the Worker.
+
+- `DA_WRITE_TOKEN` — Bearer token used to authenticate incoming external write requests to `/api` and `/raw`.
+
+Binding configuration:
+
+```toml
+[[secrets_store_secrets]]
+binding = "DA_WRITE_TOKEN"
+store_id = "<STORE_ID>"
+secret_name = "DA_WRITE_TOKEN"
 
 ## 5. Telegram Webhook — Incoming Messages
 
