@@ -242,6 +242,7 @@ The request body contains the raw binary file data. Request headers provide the 
 TGM Relay uses the configured Telegram bot to send the uploaded file to the configured destination chat.
 
 - TGM Relay must reject a request whose body exceeds the action's limit without buffering the entire body in memory.
+- An oversized request must produce an error response. TGM Relay must never accept it silently, because a silent acceptance reports success for a file that was not sent.
 
 ### 6.3 Destination
 
