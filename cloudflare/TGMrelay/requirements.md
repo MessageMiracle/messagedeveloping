@@ -112,6 +112,7 @@ Security requirements:
 3. Validate Telegram webhook requests using Telegram's webhook secret token.
 4. Use HTTPS for external communication.
 5. When a delegate has a `token`, send it as a Bearer token in the Authorization header. If no token is configured, send the request without an Authorization header.
+6. NACK `message` fields must not contain secrets or unsanitized Telegram error text.
 
 ## 5. Telegram Webhook — Incoming Messages
 
