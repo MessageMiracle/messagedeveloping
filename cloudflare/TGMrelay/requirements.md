@@ -1,204 +1,194 @@
 # TGM Relay — Requirements
 
-**Project:** TGM Relay (Telegram Message Relay)  
-**Component:** TGM Relay  
-**Path:** `tgm-relay/`  
-**Status:** Initial requirements draft
+## 1. Project Purpose
 
-## 1. Purpose
+TGM Relay (Telegram Message Relay) is a lightweight Cloudflare Worker service that relays messages between a designated Telegram chat and external applications through HTTP.
 
-Build a small, reliable Telegram message relay service that connects one Telegram bot and one designated Telegram destination with external applications through HTTP.
+It provides two main capabilities:
 
-The system provides two communication directions:
+- Receive messages from a configured Telegram chat and optionally send them to an external application.
+- Allow external applications to send messages and files to the configured Telegram chat.
 
-1. **Telegram Webhook** — receives messages from Telegram when Telegram sends updates to the Cloudflare Worker. The Worker filters incoming messages and can forward eligible messages to a configured external URL (Delegate URL).
-2. **Send API** — allows authorized external applications to send messages to the configured Telegram destination through the Telegram bot.
+TGM Relay is a transport service. It does not implement application-specific business logic or AI functionality.
 
-The TGM Relay is responsible only for receiving, filtering, forwarding, and sending Telegram messages.
+## 2. Core Principles
 
-The system does not implement AI, conversation management, or any business logic belonging to external applications. External applications are responsible for processing delegated messages and deciding whether and how to respond.
+1. Keep the service lightweight and simple.
+2. Use the Telegram Bot API for Telegram communication.
+3. Follow the DA Ecosystem Protocol for communication with external applications.
+4. Do not store conversation history or require a database.
+5. Do not implement AI or application-specific business logic.
+6. Each deployment uses exactly one Telegram bot and one configured destination chat.
+7. Do not allow external applications to choose a different bot or destination chat.
 
-## 2. Core principles
+## 3. Runtime and Protocol
 
-- Each deployment connects exactly one Telegram bot to one configured Telegram destination.
-- The destination is identified by a Telegram `chat_id`.
-- The destination can be a private chat, group, supergroup, or channel supported by the Telegram Bot API.
-- The system only sends outgoing messages to the configured destination.
-- Incoming messages are accepted for delegation only when they belong to the configured destination.
-- Telegram is responsible for delivering incoming updates through its Webhook mechanism.
-- The Worker handles incoming Telegram updates and optionally delegates eligible messages to an external URL.
-- External applications use the Send API to send messages back to the configured Telegram destination.
-- The Telegram bot token and destination Chat ID are configured on the server, not supplied by API callers.
-- The system does not store conversation history or maintain a conversation database.
-- The system must not delegate messages sent by the bot itself, preventing message loops.
-- The implementation should remain small and understandable. Do not add unnecessary infrastructure or functionality.
+### 3.1 Runtime
 
-## 3. Deployment and technology
+- Cloudflare Workers.
+- Telegram Bot API.
+- HTTPS for external communication.
 
-- Runtime: Cloudflare Workers.
-- Platform: Telegram Bot API.
-- Incoming communication: Telegram Webhook.
-- Outgoing communication: Telegram Bot API.
-- External application communication: HTTP POST.
-- No database is required for the initial implementation.
-- Secrets and configuration are stored as Worker secrets/environment bindings, never committed to source control.
-- All external communication uses HTTPS.
+### 3.2 DA Ecosystem Protocol
 
-The Worker exposes:
+TGM Relay must follow the DA Ecosystem Protocol for its external service API.
 
-- One Telegram Webhook endpoint for incoming Telegram updates.
-- One Send API endpoint for external applications.
+- Service name: `tgm-relay`
+- Protocol version: `v1`
+- Responder ID: `tgm-relay/default`
 
-The Telegram Webhook is called by Telegram. It is not an API that external applications need to call.
+TGM Relay provides these endpoints:
 
-## 4. Configuration and authentication
+- `POST /api` — JSON requests.
+- `POST /raw` — binary data requests.
+- `GET /meta` — service metadata.
 
-The Worker requires the following configuration:
+The `/api` and `/raw` endpoints follow the DA protocol conventions.
 
-### 4.1 Telegram configuration
+TGM Relay must completely ignore the DA `service` field and `X-DA-Service` header. They are not required, validated, or used by TGM Relay. They may be present or absent.
 
-- `TELEGRAM_BOT_TOKEN`: Token of the Telegram bot.
-- `TELEGRAM_CHAT_ID`: Chat ID of the designated Telegram destination.
+### 3.3 Endpoint Responsibilities
 
-These settings identify the only Telegram bot and destination managed by this deployment.
+- `/api` handles JSON-based requests, such as sending text messages.
+- `/raw` handles binary data, such as uploading images and documents.
+- `/meta` provides service metadata.
 
-The configured destination may be a private chat, group, supergroup, or channel, provided the bot has the necessary permission to send messages there.
+Telegram's `/webhook` endpoint is separate from the DA protocol because Telegram sends updates using its own native webhook format.
 
-### 4.2 Delegate configuration
+## 4. Configuration and Authentication
 
-- `DELEGATE_URL`: Optional external HTTP endpoint that receives eligible incoming Telegram messages.
+Each deployment must be configured with:
 
-When configured, the Worker forwards eligible incoming messages from the configured destination to this URL.
+- `TELEGRAM_BOT_TOKEN` — Telegram bot token.
+- `TELEGRAM_CHAT_ID` — The configured destination chat ID.
+- `API_SECRET` — Bearer authentication secret for external API requests.
+- `TELEGRAM_WEBHOOK_SECRET` — Secret used to validate Telegram webhook requests.
+- `DELEGATE_URL` — Optional external application endpoint for incoming messages.
+- Delegate authentication configuration, if required.
 
-When not configured, the Worker still receives and processes Telegram Webhook updates but does not forward messages externally.
+Security requirements:
 
-The Delegate URL is independent of the Send API. The external application can use the Send API to send messages back to the configured Telegram destination.
+1. Secrets must never be exposed in responses, source code, or logs.
+2. External API requests must use Bearer authentication.
+3. Telegram webhook requests must be validated using Telegram's webhook secret token.
+4. External communication must use HTTPS.
 
-### 4.3 API authentication
+## 5. Telegram Webhook — Incoming Messages
 
-- `API_SECRET`: Secret used to authenticate external applications calling the Send API.
-- The Send API requires a valid Bearer token in the HTTP Authorization header.
-- The Telegram bot token must never be exposed to external applications.
-- The Telegram Webhook must validate Telegram's configured webhook secret token.
-- Secrets must never appear in public responses, logs, or source control.
+### 5.1 Endpoint
 
-### 4.4 General security rules
+TGM Relay exposes:
 
-- Use HTTPS for all external communication.
-- Validate incoming request bodies and required fields.
-- Apply reasonable request-size limits.
-- Do not expose internal errors or secret values in responses.
-- Do not allow API callers to select another bot or Telegram destination.
-- The configured Telegram Chat ID is the only permitted destination for outgoing messages.
+`POST /webhook`
 
-## 5. Telegram Webhook — Incoming messages
+This endpoint receives native Telegram Bot API webhook updates.
 
-The Telegram Webhook receives updates directly from Telegram.
+It is not an external application API.
 
-- **Endpoint:** `POST /webhook`
-- **Caller:** Telegram servers.
-- **Authentication:** Telegram Webhook secret token.
+### 5.2 Message Filtering
 
-### 5.1 Destination filtering
+TGM Relay must:
 
-The Worker processes only messages belonging to the configured `TELEGRAM_CHAT_ID`.
+1. Accept messages belonging to the configured `TELEGRAM_CHAT_ID`.
+2. Ignore messages from other chats.
+3. Ignore messages sent by the configured bot itself to prevent message loops.
+4. Allow messages from other users and other bots in the configured chat.
+5. Process eligible messages without storing conversation history.
 
-- Messages from other chats must be ignored.
-- Messages from private chats, groups, supergroups, or channels other than the configured destination must be ignored.
-- Updates that do not contain an eligible message must be ignored.
-- The Worker must not delegate messages sent by the bot itself.
+The configured destination chat can be a private chat, group, supergroup, or channel, provided the bot has the necessary permissions.
 
-The Worker must correctly identify the chat associated with each incoming update and compare its Chat ID with the configured destination.
+### 5.3 Delegation
 
-### 5.2 Message delegation
+If `DELEGATE_URL` is configured, TGM Relay forwards eligible incoming messages to the external application.
 
-When an eligible incoming message is received:
+- Delegation uses the DA Ecosystem Protocol.
+- TGM Relay acts as a DA client when sending delegated requests.
+- If `DELEGATE_URL` is not configured, incoming messages are still received and filtered, but no delegation occurs.
 
-1. Validate the Telegram Webhook request.
-2. Check that the message belongs to the configured Telegram destination.
-3. Check that the message was not sent by the bot itself.
-4. If `DELEGATE_URL` is configured, forward the incoming message to that URL using HTTP POST.
-5. If `DELEGATE_URL` is not configured, do not forward the message.
+The exact delegated request action and payload format are defined in `api.md`.
 
-The Worker should provide the external application with the relevant Telegram message information, including:
+## 6. Send API — Outgoing Messages
 
-- Original message content.
-- Telegram Chat ID.
-- Telegram Message ID.
-- Sender information, when available.
-- Other available message metadata.
+### 6.1 JSON Endpoint
 
-The Worker must not interpret the message or implement any AI-specific processing.
+External applications send JSON requests to:
 
-The Delegate URL is an optional integration. Its absence must not prevent the Telegram Webhook from operating.
+`POST /api`
 
-## 6. Send API — Outgoing messages
+This endpoint follows the DA request envelope and Bearer authentication conventions.
 
-The Send API allows external applications to send messages to the configured Telegram destination.
+Initially, it supports:
 
-- **Endpoint:** `POST /api`
-- **Caller:** Authorized external applications.
-- **Authentication:** API Secret Bearer token.
-- **Destination:** Always the configured `TELEGRAM_CHAT_ID`.
+- `send_message` — Send a text message to the configured Telegram chat.
 
-### 6.1 Sending messages
+The external application cannot select another Telegram bot or destination chat.
 
-- The API accepts a message request from an external application.
-- The Worker validates the request.
-- The Worker uses the configured Telegram bot token to send the message through the Telegram Bot API.
-- Messages must always be sent to the configured Telegram destination.
-- The caller cannot specify another destination Chat ID or bot.
-- The API returns the result of the Telegram sending operation, including the Telegram Message ID when available.
+### 6.2 Binary Endpoint
 
-### 6.2 Permission boundary
+External applications upload binary data to:
 
-The Send API only allows external applications to send messages to the configured Telegram destination.
+`POST /raw`
 
-It does not allow callers to:
+This endpoint follows the DA raw data request conventions.
 
-- Change the configured bot token.
-- Change the configured destination Chat ID.
-- Send messages to other Telegram chats.
-- Change the Delegate URL.
-- Access Telegram bot administration functions.
+Initially, it supports:
 
-Request formats, response structures, validation rules, and error codes are defined in `api.md`, which is part of these requirements.
+- `send_photo` — Send an image to the configured Telegram chat.
+- `send_document` — Send a document, including PDF files, to the configured Telegram chat.
 
-## 7. Message flow and delegation
+The request body contains the raw binary file data. Request headers provide the DA request metadata and any additional file metadata required by the action.
 
-The intended communication flow is:
+TGM Relay uses the configured Telegram bot to send the uploaded file to the configured destination chat.
 
-### 7.1 Telegram-to-external-application flow
+### 6.3 Destination
 
-1. A human or another eligible sender sends a message in the configured Telegram destination.
-2. Telegram delivers the update to the Worker Webhook.
-3. The Worker validates and filters the update.
-4. The Worker forwards the eligible message to `DELEGATE_URL`, if configured.
-5. The external application processes the message independently.
+All outgoing messages and files must be sent to the configured `TELEGRAM_CHAT_ID`.
 
-### 7.2 External-application-to-Telegram flow
+External applications cannot override this destination.
 
-1. The external application decides to send a message.
-2. It calls the Worker's Send API with an authenticated request.
-3. The Worker sends the message using the Telegram Bot API.
-4. The message appears in the configured Telegram destination.
+## 7. Message Flow
 
-The Worker does not automatically generate replies or require the Delegate URL to call the Send API.
+### 7.1 Incoming Messages
 
-The two communication directions remain independent.
+1. A message is sent to the configured Telegram chat.
+2. Telegram delivers the update to `POST /webhook`.
+3. TGM Relay validates the webhook request.
+4. TGM Relay checks the chat ID and excludes messages sent by its own bot.
+5. If `DELEGATE_URL` is configured, TGM Relay forwards the eligible message to the external application.
 
-## 8. Scope limitations
+### 7.2 Outgoing Text Messages
 
-The initial implementation does not include:
+1. An external application sends a DA JSON request to `POST /api`.
+2. TGM Relay validates authentication and the request.
+3. TGM Relay uses the configured Telegram bot to send the text message to the configured chat.
+4. TGM Relay returns a DA response.
 
-- AI model integration.
-- Conversation or message history storage.
-- User accounts or multi-user authorization.
+### 7.3 Outgoing Files
+
+1. An external application uploads binary data to `POST /raw`.
+2. TGM Relay validates authentication and the request metadata.
+3. TGM Relay processes the requested file action.
+4. TGM Relay uses the configured Telegram bot to send the file to the configured chat.
+5. TGM Relay returns a DA response.
+
+## 8. Scope Limitations
+
+The initial implementation focuses on:
+
+- Receiving Telegram messages through webhooks.
+- Optionally delegating incoming messages to an external application.
+- Sending text messages through `/api`.
+- Sending images and documents through `/raw`.
+- DA protocol compatibility.
+
+The initial implementation does not require:
+
+- A database.
+- Conversation history storage.
 - Multiple Telegram bots per deployment.
-- Multiple Telegram destinations per deployment.
-- A dashboard or web interface.
-- Message editing or deletion.
-- Telegram chat administration.
-- Message processing or business logic belonging to external applications.
+- Multiple configured destination chats per deployment.
+- AI integration.
+- Application-specific business logic.
+- Additional media types beyond the initial supported scope.
 
-Additional functionality requires updating this requirements document before implementation.
+Further capabilities can be considered later without unnecessarily complicating the initial implementation.
