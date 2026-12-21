@@ -183,13 +183,14 @@ External applications cannot override this destination.
 
 ## 7. Message Flow
 
-### 7.1 Incoming Messages
+### 7.1 Incoming Telegram Updates
 
-1. A message is sent to the configured Telegram chat.
-2. Telegram delivers the update to `POST /webhook`.
-3. TGM Relay validates the webhook request.
-4. TGM Relay checks the chat ID and excludes messages sent by its own bot.
-5. If `DELEGATE_URL` is configured, TGM Relay forwards the eligible message to the external application using the DA protocol.
+1. Telegram sends an update to `POST /webhook`.
+2. TGM Relay validates the webhook request using `TELEGRAM_WEBHOOK_SECRET`.
+3. TGM Relay checks that the update belongs to the configured `TELEGRAM_CHAT_ID`.
+4. TGM Relay excludes messages sent by its own bot to prevent message loops.
+5. TGM Relay sends the original Telegram update JSON unchanged to every configured delegate in `DELEGATES`.
+6. If a delegate request fails, TGM Relay ignores the failure, continues with the remaining delegates, and never retries.
 
 ### 7.2 Outgoing Text Messages
 
