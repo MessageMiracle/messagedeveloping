@@ -135,6 +135,8 @@ If `DELEGATE_URL` is configured, TGM Relay forwards eligible incoming messages t
 - TGM Relay acts as a DA client when sending delegated requests.
 - If `DELEGATE_URL` is not configured, incoming messages are still received and filtered, but no delegation occurs.
 
+The exact delegated request action and payload format must be defined in `api.md`.
+
 ## 6. Send API — Outgoing Messages
 
 ### 6.1 JSON Endpoint
