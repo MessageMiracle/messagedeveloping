@@ -131,13 +131,15 @@ The configured destination chat can be a private chat, group, supergroup, or cha
 
 ### 5.3 Delegation
 
-If `DELEGATE_URL` is configured, TGM Relay forwards eligible incoming messages to the external application.
+TGM Relay forwards eligible incoming Telegram updates to every configured delegate in `DELEGATES`.
 
-- Delegation uses the DA Ecosystem Protocol.
-- TGM Relay acts as a DA client when sending delegated requests.
-- If `DELEGATE_URL` is not configured, incoming messages are still received and filtered, but no delegation occurs.
-
-The exact delegated request action and payload format must be defined in `api.md`.
+- Each delegate receives the original Telegram update JSON exactly as received from Telegram.
+- TGM Relay must not normalize, modify, or wrap the update JSON.
+- Each delegate entry must contain a `url` and may contain an optional `token`.
+- If a delegate has a `token`, TGM Relay sends it as a Bearer token in the Authorization header.
+- If a delegate has no `token`, TGM Relay sends the request without an Authorization header.
+- TGM Relay must attempt delivery to every configured delegate independently. A failure at one delegate must not prevent attempts to the others.
+- If `DELEGATES` is empty or not configured, no delegation occurs. Incoming messages are still received and filtered.
 
 ## 6. Send API — Outgoing Messages
 
