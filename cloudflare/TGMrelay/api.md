@@ -103,11 +103,22 @@ The `service` field is not required. If present, TGM Relay ignores it.
 
 ### 5.4 Response
 
-TGM Relay returns a DA ACK or NACK response according to the DA Ecosystem Protocol.
+TGM Relay returns a DA ACK on success and a DA NACK on failure, as defined in
+Section 9.
 
-The response includes the original `request_id`.
+ACK payload:
 
-Exact success and error payload fields will be documented after the action and response specifications are finalized.
+| Field | Type | Description |
+|---|---|---|
+| `message_id` | integer | Telegram message ID of the sent message |
+
+```json
+{
+  "type": "ack",
+  "request_id": "example-request-001",
+  "responder_id": "tgm-relay/default",
+  "payload": { "message_id": 42 }
+}
 
 ## 6. Upload Files — POST /raw
 
