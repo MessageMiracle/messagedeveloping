@@ -168,6 +168,9 @@ The Web UI must not depend on the developer's Cloudflare account, domain, or ser
 - The service token is absent from the built assets, storage, cookies, and network requests made by the browser.
 - The browser calls only the same-origin proxy; no request goes to the service host from the page.
 - A public visitor without access cannot read or change anything.
+- A wrong password, a missing marker, and any other sign-in failure are indistinguishable: same status, same body, same delay, no session.
+- An expired or tampered session cookie is rejected, and an unauthenticated page request returns to the requested page after a successful sign-in.
+- No plaintext password exists in the repository, the build output, the configuration, the deployment, or the logs.
 - The list supports search, category filtering, and pagination against the real service.
 - Create, read, update, and delete all work through the five actions and nothing else.
 - Validation errors from the service appear next to the field at fault.
