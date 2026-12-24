@@ -80,7 +80,7 @@ The service must provide the following capabilities:
 ### 5.1 Projects
 - Create, read, list, update, and delete projects.
 - Store project names, descriptions, purposes
-- Support search, filtering, and pagination.
+- Support filtering, and pagination.
 
 ### 5.2 Organization
 - Manage project categories.
