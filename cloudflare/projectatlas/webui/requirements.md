@@ -62,7 +62,6 @@ chooses, and adds what is specific to the Web UI.
 | Password scope | One password for this deployment only. Not shared with the service, and not shared with any other project |
 | Brute-force handling | None. The password is therefore the only lock and must be at least 20 characters and randomly generated, never a word, a pattern, or a reuse |
 | Password storage | A salted PBKDF2-HMAC-SHA-256 hash in the `USER_PASSWORD_HASH` secret, written `pbkdf2$sha256$<iterations>$<salt-base64>$<hash-base64>`. The iteration count travels in the string. Plaintext is never stored, configured, or logged |
-| Extra verification | Present. `agents/private-verify.md`, the login marker gate, keyed by the `LOGIN_VERIFY_MARKER` secret. When the marker is unset, the password is the only check |
 
 ### 4.2 Web UI rules
 
@@ -83,19 +82,6 @@ chooses, and adds what is specific to the Web UI.
 - No secret is committed. No secret is baked into the build.
 - HTTPS only.
 
-### 4.3 Extra verification
-
-`shared/auth.md` section 5 defines the optional deployment-specific check. This
-deployment has one. Its rule lives in the deployment's own `private-verify.md` and is
-deliberately not described here: it is deployment-specific, and its value depends on
-it not being written down in a published document.
-
-What is fixed is the shape. The check runs before the password, behind one function.
-On rejection it issues no session, runs no password comparison, and answers
-indistinguishably from a wrong password in status, body, and delay. It is a filter
-against automated clients, not an authentication factor: the password remains the
-only credential. If the deployment has no rule configured, the password is the only
-check.
 
 ## 5. Core Functionality
 
