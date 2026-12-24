@@ -88,8 +88,7 @@ The service must provide the following capabilities:
 
 ### 5.3 Project Information
 - Manage external project links, such as repositories, deployments, documentation, and AI conversations.
-- Manage project notes and development history.
-- Maintain creation and update timestamps.
+- Manage project notes
 
 All functionality must be implemented and validated by the service, independently of any frontend client.
 
