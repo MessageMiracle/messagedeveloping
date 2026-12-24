@@ -136,7 +136,7 @@ delay. If the marker is unset, there is no extra check.
 - Writes are never optimistic. Wait for the `ack` before showing the result.
 - Never show a raw service or upstream error. Map the service's codes to sentences the owner can act on.
 - If the service answers `502 UPSTREAM_ERROR` naming `create_table`, say that the database is not set up and repeat the message. Do not offer a button that cannot work.
-- `401 UNAUTHORIZED` means the deployment's credential is wrong, not that the visitor is logged out.
+- A service `401 UNAUTHORIZED` means the deployment's credential is wrong, not that the visitor is logged out. The proxy never passes it on as a 401, because a 401 from the proxy itself means the visitor's session is missing or expired.
 - `404 NOT_FOUND` on a detail view means the project is gone; return to the list and say so.
 - Two editors on one project overwrite each other; the last write wins. Show `updated_at` so the owner can see it changed. Do not build a merge or conflict UI the service cannot support.
 - The browser holds no state that matters. A reload must reconstruct the view from the service.
