@@ -182,5 +182,6 @@ The Web UI must not depend on the developer's Cloudflare account, domain, or ser
 - `database.md` — what is stored, for understanding only.
 - `shared/da-system-protocol.md` — the DA envelope and `ack`/`nack`.
 - `shared/rack.md` — read-only context; the Web UI never calls Rack.
+- `shared/auth.md` — the authentication rules this component must follow.
 
 **Core rule:** the ProjectAtlas Service is the single source of truth for application logic and data. The Web UI is a client: it displays what the service returns, sends what the owner enters, and adds no rules of its own.
