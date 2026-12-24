@@ -80,7 +80,6 @@ The service must provide the following capabilities:
 ### 5.1 Projects
 - Create, read, list, update, and delete projects.
 - Store project names, descriptions, purposes, and development information.
-- Manage project status: active, paused, completed, abandoned, and archived.
 - Store technologies, frameworks, and relevant metadata.
 - Support search, filtering, and pagination.
 
