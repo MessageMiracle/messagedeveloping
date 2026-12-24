@@ -47,12 +47,53 @@ The service exposes five actions. The Web UI uses no others.
 
 ## 4. Authentication and Security
 
+`shared/auth.md` is binding for this component. It defines the model, password
+storage, sign-in, the session, public routes, and the rules that must never be
+broken. This section does not restate it. It records what this deployment
+chooses, and adds what is specific to the Web UI.
+
+### 4.1 Chosen values
+
+`shared/auth.md` section 9 leaves these to each deployment. This deployment chooses:
+
+| Setting | Choice |
+|---|---|
+| Session lifetime | 7 days, absolute expiry carried in the cookie, no sliding renewal |
+| Password scope | One password for this deployment only. Not shared with the service, and not shared with any other project |
+| Brute-force handling | None. The password is therefore the only lock and must be at least 20 characters and randomly generated, never a word, a pattern, or a reuse |
+| Password storage | A salted PBKDF2-HMAC-SHA-256 hash in the `USER_PASSWORD_HASH` secret, written `pbkdf2$sha256$<iterations>$<salt-base64>$<hash-base64>`. The iteration count travels in the string. Plaintext is never stored, configured, or logged |
+| Extra verification | Present. `agents/private-verify.md`, the login marker gate, keyed by the `LOGIN_VERIFY_MARKER` secret. When the marker is unset, the password is the only check |
+
+### 4.2 Web UI rules
+
 - One owner per deployment. No registration, no accounts, no roles, no sharing.
-- The service bearer token is a server-side secret. It must not appear in the page source, the bundle, `localStorage`, `sessionStorage`, a cookie, a URL, or a log.
-- The Web UI itself must be closed to the public. Default: Cloudflare Access in front of the Pages project. An alternative is a password gate inside the Pages Function that sets a signed, `HttpOnly`, `Secure` session cookie.
-- The proxy endpoint accepts only the five actions, forwards a fixed shape, and rejects anything else. It must not be a general pass-through to the service.
+- The service bearer token is a server-side secret. It must not appear in the page
+  source, the bundle, `localStorage`, `sessionStorage`, a cookie, a URL, or a log.
+- The site is closed to the public by a password gate in the Pages Function, which
+  sets a signed, `HttpOnly`, `Secure` session cookie. Cloudflare Access in front of
+  the project is an alternative a deployer may choose instead; it changes nothing
+  else in this document.
+- Every page request and every API request requires a session, verified before any
+  work is done. An unauthenticated page request redirects to the sign-in page and
+  returns to the requested page after a successful sign-in. An unauthenticated API
+  request returns 401.
+- Public routes are the sign-in page, its assets, and the sign-in endpoint. Nothing
+  else is public. This deployment declares no additional public routes.
+- The proxy accepts only the five actions, forwards a fixed shape, and rejects
+  anything else. It is not a general pass-through to the service.
 - No secret is committed. No secret is baked into the build.
 - HTTPS only.
+
+### 4.3 Extra verification
+
+`shared/auth.md` section 5 defines the optional deployment-specific check. This
+deployment has one, in `agents/private-verify.md`: the `User-Agent` header must
+carry the marker before the password is compared.
+
+It is a filter against automated clients, not an authentication factor. The
+password remains the only credential, and the marker must never be treated as one.
+A rejected request is indistinguishable from a wrong password in status, body, and
+delay. If the marker is unset, there is no extra check.
 
 ## 5. Core Functionality
 
