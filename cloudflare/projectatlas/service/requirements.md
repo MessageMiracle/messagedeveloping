@@ -138,9 +138,6 @@ No dependency on the original developer's Cloudflare account or infrastructure i
 - All persistent data operations use DA Rack.
 - No direct D1 binding or R2 dependency exists.
 - Database initialization is repeatable and safe.
-- All core project management operations work.
-- AI platforms and accounts can be managed and associated with projects.
-- Categories, tags, links, notes, and milestones work correctly.
 - Search, filtering, and pagination work through the service API.
 - The API can serve both Web and future Android clients without frontend-specific business logic.
 
