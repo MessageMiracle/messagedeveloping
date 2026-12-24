@@ -144,7 +144,6 @@ No dependency on the original developer's Cloudflare account or infrastructure i
 - AI platforms and accounts can be managed and associated with projects.
 - Categories, tags, links, notes, and milestones work correctly.
 - Search, filtering, and pagination work through the service API.
-- JSON import/export preserves project information and relationships.
 - The API can serve both Web and future Android clients without frontend-specific business logic.
 
 ## 9. Related Specifications
