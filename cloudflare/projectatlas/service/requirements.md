@@ -83,11 +83,11 @@ The service must provide the following capabilities:
 - Store technologies, frameworks, and relevant metadata.
 - Support search, filtering, and pagination.
 
-### 5.3 Organization
+### 5.2 Organization
 - Manage project categories.
 - Support filtering projects by category
 
-### 5.4 Project Information
+### 5.3 Project Information
 - Manage external project links, such as repositories, deployments, documentation, and AI conversations.
 - Manage project notes and development history.
 - Manage project milestones.
