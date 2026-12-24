@@ -98,7 +98,6 @@ All functionality must be implemented and validated by the service, independentl
 - No user registration, multi-user accounts, teams, or role management.
 - All protected API operations require a valid Bearer token.
 - Owner credentials must be configured through Worker secrets.
-- Rack read/write credentials must remain separate from the owner API credential.
 - Reject unauthorized requests before executing protected operations.
 - Validate all request payloads and referenced resources.
 - Use parameterized SQL.
