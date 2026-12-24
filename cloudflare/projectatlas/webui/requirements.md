@@ -86,13 +86,16 @@ chooses, and adds what is specific to the Web UI.
 ### 4.3 Extra verification
 
 `shared/auth.md` section 5 defines the optional deployment-specific check. This
-deployment has one, in `agents/private-verify.md`: the `User-Agent` header must
-carry the marker before the password is compared.
+deployment has one. Its rule lives in the deployment's own `private-verify.md` and is
+deliberately not described here: it is deployment-specific, and its value depends on
+it not being written down in a published document.
 
-It is a filter against automated clients, not an authentication factor. The
-password remains the only credential, and the marker must never be treated as one.
-A rejected request is indistinguishable from a wrong password in status, body, and
-delay. If the marker is unset, there is no extra check.
+What is fixed is the shape. The check runs before the password, behind one function.
+On rejection it issues no session, runs no password comparison, and answers
+indistinguishably from a wrong password in status, body, and delay. It is a filter
+against automated clients, not an authentication factor: the password remains the
+only credential. If the deployment has no rule configured, the password is the only
+check.
 
 ## 5. Core Functionality
 
