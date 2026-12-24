@@ -83,12 +83,6 @@ The service must provide the following capabilities:
 - Store technologies, frameworks, and relevant metadata.
 - Support search, filtering, and pagination.
 
-### 5.2 AI Platforms and Accounts
-- Manage AI platform records.
-- Manage multiple accounts under each platform.
-- Associate projects with multiple AI accounts.
-- Store descriptive account information only; never store account passwords or API credentials.
-
 ### 5.3 Organization
 - Manage project categories.
 - Support filtering projects by category
