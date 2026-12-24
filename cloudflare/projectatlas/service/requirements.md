@@ -101,11 +101,6 @@ The service must provide the following capabilities:
 - Manage project milestones.
 - Maintain creation and update timestamps.
 
-### 5.5 Dashboard and Settings
-- Provide project statistics and summary information.
-- Provide application settings.
-- Support structured JSON data export and import.
-
 All functionality must be implemented and validated by the service, independently of any frontend client.
 
 ## 6. Authentication and Security
