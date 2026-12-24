@@ -122,8 +122,6 @@ These are chosen by each deployment. This file does not fix them.
 
 - Session lifetime. Browsers cap cookie lifetime at about 400 days; longer
   values are silently shortened.
-- Brute-force handling. If none is used, the password must be long and random,
-  because it is the only lock and sessions last a long time.
 - Password scope. One password per deployment by default. Sharing one password
   across deployments is single sign-on and needs a shared cookie domain or a
   central auth service.
