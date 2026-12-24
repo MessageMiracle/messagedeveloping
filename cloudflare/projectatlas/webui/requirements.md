@@ -60,7 +60,6 @@ chooses, and adds what is specific to the Web UI.
 |---|---|
 | Session lifetime | 7 days, absolute expiry carried in the cookie, no sliding renewal |
 | Password scope | One password for this deployment only. Not shared with the service, and not shared with any other project |
-| Brute-force handling | None. The password is therefore the only lock and must be at least 20 characters and randomly generated, never a word, a pattern, or a reuse |
 | Password storage | A salted PBKDF2-HMAC-SHA-256 hash in the `USER_PASSWORD_HASH` secret, written `pbkdf2$sha256$<iterations>$<salt-base64>$<hash-base64>`. The iteration count travels in the string. Plaintext is never stored, configured, or logged |
 
 ### 4.2 Web UI rules
