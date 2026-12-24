@@ -129,7 +129,7 @@ No dependency on the original developer's Cloudflare account or infrastructure i
 - All persistent data operations use DA Rack.
 - No direct D1 binding or R2 dependency exists.
 - Database initialization is repeatable and safe.
-- Search, filtering, and pagination work through the service API.
+- filtering, and pagination work through the service API.
 - The API can serve both Web and future Android clients without frontend-specific business logic.
 
 ## 9. Related Specifications
