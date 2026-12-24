@@ -70,9 +70,8 @@ chooses, and adds what is specific to the Web UI.
 - The service bearer token is a server-side secret. It must not appear in the page
   source, the bundle, `localStorage`, `sessionStorage`, a cookie, a URL, or a log.
 - The site is closed to the public by a password gate in the Pages Function, which
-  sets a signed, `HttpOnly`, `Secure` session cookie. Cloudflare Access in front of
-  the project is an alternative a deployer may choose instead; it changes nothing
-  else in this document.
+  sets a signed, `HttpOnly`, `Secure` session cookie. The sign-in page is the only
+  page served without one.
 - Every page request and every API request requires a session, verified before any
   work is done. An unauthenticated page request redirects to the sign-in page and
   returns to the requested page after a successful sign-in. An unauthenticated API
