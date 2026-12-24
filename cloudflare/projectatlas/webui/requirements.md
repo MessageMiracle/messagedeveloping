@@ -126,9 +126,15 @@ delay. If the marker is unset, there is no extra check.
 - There is no category resource: no rename, no delete, no colour, no ordering. Changing a category means editing each project.
 
 ### 5.6 Links and notes
-- Link kinds: `repository`, `deployment`, `documentation`, `ai_conversation`, `other`.
-- Note kinds: `note` and `history`. History entries carry `occurred_at`; plain notes do not.
-- Both are edited as ordered lists: add, remove, and reorder within the form.
+
+- Links are bare URLs. The form asks for a URL and nothing else: no kind, no label, no
+  title. It sends `kind: "other"` and a `label` of the URL's hostname, because the
+  service requires both and rejects an empty label.
+- Links are an ordered list: add, remove, and reorder within the form.
+- A project has one note: a single block of text, edited in one field, at most 20,000
+  characters. There is no note history in this client.
+- Notes of kind `history` are preserved, never created or edited here. If a project
+  already carries them, the form sends them back unchanged.
 
 ## 6. Behaviour Rules
 
