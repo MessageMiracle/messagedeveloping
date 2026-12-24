@@ -136,8 +136,6 @@ Each owner provides their own:
 
 No dependency on the original developer's Cloudflare account or infrastructure is permitted.
 
-The service must support configuration through Worker environment bindings and secrets, without modifying application source code.
-
 ## 8. Acceptance Criteria
 
 - The service deploys independently to Cloudflare Workers.
