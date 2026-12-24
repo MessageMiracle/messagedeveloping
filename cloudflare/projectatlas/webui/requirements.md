@@ -143,7 +143,6 @@ Each owner deploys their own Pages project:
 - `SERVICE_URL` — base URL of their ProjectAtlas Service.
 - `OWNER_TOKEN` — the service bearer token, stored as a Pages secret.
 - `USER_PASSWORD_HASH` — the hash of the site password, stored as a Pages secret, produced by the project's hashing tool from a password of at least 20 characters. The password itself is never configured.
-- `LOGIN_VERIFY_MARKER` — optional Pages secret for extra verification. Unset means no extra check.
 
 The Web UI must not depend on the developer's Cloudflare account, domain, or service instance.
 
