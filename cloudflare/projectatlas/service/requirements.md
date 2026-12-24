@@ -91,9 +91,7 @@ The service must provide the following capabilities:
 
 ### 5.3 Organization
 - Manage project categories.
-- Manage tags.
-- Associate multiple tags with projects.
-- Support filtering projects by category and tags.
+- Support filtering projects by category
 
 ### 5.4 Project Information
 - Manage external project links, such as repositories, deployments, documentation, and AI conversations.
