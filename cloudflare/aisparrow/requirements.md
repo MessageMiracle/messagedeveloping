@@ -16,10 +16,28 @@ The service manages provider accounts, API credentials, and model configurations
 
 - Runtime: Cloudflare Workers.
 - Language: TypeScript.
-- Database: Cloudflare D1, managed exclusively through DA Rack.
+- Database: Cloudflare D1
 - API communication: DA Ecosystem Protocol.
 - Main endpoint: `POST /api`.
 - Metadata endpoint: `GET /meta`.
 - Authentication: HTTP Bearer token.
-- No direct D1 bindings.
-- No R2 or file storage.
+
+## 3. DA Ecosystem Protocol
+
+Follow the existing specification:
+ref: da ecosystem protocol: https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/da-system-protocol.md
+
+- Service protocol version: `v1`. (version is empty allowed `v1` as default)
+- Service name is ignorable here, we dont care if it's exsist or what is the value;
+- Support direct service connections and gateway routing.
+- Use the standard DA request envelope.
+- Return standard `ack` and `nack` responses.
+- Preserve `request_id` and provide the correct `responder_id`.
+- Implement `/meta` with service name, instance ID, application version, and protocol version.
+
+All application operations must be exposed through the DA protocol. Do not introduce a separate REST resource API.
+
+
+
+
+
