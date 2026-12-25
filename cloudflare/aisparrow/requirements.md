@@ -1,9 +1,9 @@
 # AISparrow Service — Requirements
 
-**Project:** AI-Sparrow  
-**Component:** Service / Backend API  
-**Status:** Initial requirements  
-**Runtime:** Cloudflare Workers  
+**Project:** AI-Sparrow
+**Component:** Service / Backend API
+**Status:** Initial requirements
+**Runtime:** Cloudflare Workers
 **Language:** TypeScript
 
 ## 1. Purpose
@@ -20,6 +20,7 @@ The service manages provider accounts, API credentials, and model configurations
 - API communication: DA Ecosystem Protocol.
 - Main endpoint: `POST /api`.
 - Metadata endpoint: `GET /meta`.
+- Raw endpoint: `POST /raw` (audio transcription, DA protocol §3.2).
 - Authentication: HTTP Bearer token.
 - Data store: D1 tables use the shared rack schema (id, c1–c3, i1–i3, d1–d3, t1–t3, v1–v3).
   ref: rack schema: https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/rack.md
@@ -85,6 +86,33 @@ All operations use the DA Ecosystem Protocol.
       ]
     }
 
+### 4.2 Transcribe
+
+- Endpoint: `POST /raw`.
+- Action: `transcribe`, taken from `X-DA-Action`; when the header is absent the action defaults to `transcribe`.
+- Request metadata: HTTP headers — `X-DA-RequestID`, `X-DA-Version`, optional `X-DA-Language`.
+- Input: the audio bytes are the request body. `content-type` must be one of `audio/mpeg`, `audio/mp3`,
+  `audio/mpga`, `audio/wav`, `audio/x-wav`, `audio/wave`, `audio/flac`, `audio/x-flac`, `audio/ogg`,
+  `audio/opus`, `audio/mp4`, `audio/m4a`, `audio/x-m4a`, `audio/webm`.
+- Limits: the body must be non-empty and at most 25 MB.
+- Provider and model selection are handled internally by AISparrow.
+- Output (`ack.payload`):
+  - `provider`: provider that answered.
+  - `account_id`: `accounts.id` that answered.
+  - `model`: transcription model that answered.
+  - `text`: transcript.
+  - `language`: detected language, when the provider reports it.
+  - `duration`: audio duration in seconds, when the provider reports it.
+  - `usage`: upstream usage, passed through unchanged.
+  - `attempts`: present only when a provider was skipped or failed before the winner; each entry is
+    `{account_id, provider, status, error, retryable}`, same as §4.1.
+  #### example
+    curl -sS -X POST https://<worker-host>/raw \
+      -H "Authorization: Bearer <token>" \
+      -H "content-type: audio/mpeg" \
+      -H "X-DA-RequestID: raw-001" \
+      --data-binary @sample.mp3
+
 ## 5. Data Model
 
 ### 5.1 accounts
@@ -110,18 +138,19 @@ One row per provider.
 | --- | --- |
 | c1 | Provider name, unique, lowercase |
 | c2 | Base URL (OpenAI-compatible root, no trailing slash required) |
-| c3 | Protocol, currently `openai` |
+| c3 | Protocol: `openai` (default) or `cloudflare` (Workers AI transcription endpoint) |
 | i1 | Operator switch. `1` = disabled; `0` or empty = enabled. Never written by the gateway or the hourly reset. |
-| t1 | JSON object of models per tier: `{"low":"<model>","high":"<model>"}` |
+| t1 | JSON object of models: `{"low":"<model>","high":"<model>","transcribe":"<model>"}` |
 
 `high` is optional. A provider without `high` cannot serve high-tier requests.
+`transcribe` is optional. A provider without `transcribe` cannot serve `/raw` requests.
 
 ### 5.3 rotation
-Single row holding the rotation cursor.
+One row per action, holding that action's rotation cursor.
 
 | Column | Meaning |
 | --- | --- |
-| c1 | Fixed key `aisparrow.chat` |
+| c1 | Fixed key: `aisparrow.chat` for chat, `aisparrow.transcribe` for transcription |
 | i1 | Monotonic request counter |
 | v2 | Updated on every increment |
 
@@ -130,8 +159,8 @@ Single row holding the rotation cursor.
 Selection is internal; clients never choose a provider.
 
 - Rotation is strict and sequential: the cursor in `rotation.i1` is incremented atomically on every
-  chat request, and the request starts at account `(i1 - 1) mod account_count`, walking forward with
-  wraparound. Accounts are ordered by `accounts.id`.
+  request of its action (chat or transcribe), and the request starts at account
+  `(i1 - 1) mod account_count`, walking forward with wraparound. Accounts are ordered by `accounts.id`.
 - An account is skipped without a call when: its token is missing, its provider has no `providers` row,
   `providers.i1 = 0`, it has no base URL, or it has no model for the requested tier.
 - A failed call moves to the next account when the upstream status is 401, 402, 403, 404, 408, 409, 425,
@@ -162,7 +191,7 @@ Selection is internal; clients never choose a provider.
 | --- | --- | --- |
 | `unauthorized` | 401 | Missing or invalid bearer token |
 | `invalid_json` | 400 | Body is not JSON |
-| `invalid_request` | 400 | Envelope or payload invalid, including a bad `tier` |
+| `invalid_request` | 400 | Envelope or payload invalid, including a bad `tier`, an unsupported audio content type, or an empty/oversized body |
 | `unsupported_version` | 400 | `version` is not `v1` |
 | `unknown_action` | 400 | Action not implemented |
 | `no_accounts` | 503 | No usable account rows |
@@ -177,7 +206,3 @@ Selection is internal; clients never choose a provider.
 - Provider credentials live only in `accounts.t1`. They must never appear in source, logs, responses,
   or error messages.
 - Rotating a provider key is a row update; no deployment is required.
-
-
-
-
