@@ -141,6 +141,17 @@ Selection is internal; clients never choose a provider.
 - Upstream requests are non-streaming; `stream` is forced to `false`.
 - Request timeout defaults to 60000 ms and is configurable per deployment.
 - If every account is exhausted, return a nack listing each attempt.
+### 6.1 Failure breaker
+
+- A call that fails with `401`, `402`, `403`, or `429` sets `accounts.i1 = 1` for that account and the
+  rotation moves on. The failure is also reported in `attempts`.
+- `400`, `404`, `422` and any `5xx` never flag an account; they only affect the current request.
+- A Cron Trigger runs hourly and clears every breaker with
+  `UPDATE accounts SET i1 = 0 WHERE i1 IS NOT 0`, so flagged accounts become eligible again.
+  `IS NOT` is used deliberately: it also matches `NULL`.
+- `providers.i1` is never touched by the breaker or the reset. It is the only way to disable a provider
+  by hand, and it survives every hourly run.
+- Selection ignores flagged accounts, so a request never spends a network call on one.
 
 ## 7. Error Codes
 
