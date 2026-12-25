@@ -21,6 +21,9 @@ The service manages provider accounts, API credentials, and model configurations
 - Main endpoint: `POST /api`.
 - Metadata endpoint: `GET /meta`.
 - Authentication: HTTP Bearer token.
+- Data store: D1 tables use the shared rack schema (id, c1–c3, i1–i3, d1–d3, t1–t3, v1–v3).
+  ref: rack schema: https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/rack.md
+- Tables are created and seeded through the rack service, not through ORM or migration tooling.
 
 ## 3. DA Ecosystem Protocol
 
@@ -49,7 +52,17 @@ All operations use the DA Ecosystem Protocol.
   - `messages`: Conversation messages, including previous conversation history.
   - `options`: Optional generation parameters.
 - Provider and model selection are handled internally by AISparrow.
-- Output: AI-generated response in the standard DA `ack` payload.
+- Output (`ack.payload`):
+  - `provider`: provider that answered.
+  - `account_id`: `accounts.id` that answered.
+  - `tier`: tier that was requested.
+  - `model`: model that actually answered.
+  - `content`: assistant text.
+  - `message`: raw upstream assistant message object.
+  - `usage`: upstream token usage, passed through unchanged.
+  - `attempts`: present only when a provider was skipped or failed before the winner;
+    each entry is `{account_id, provider, status, error, retryable}`, `status: null`
+    means the account was skipped without a network call.
   #### example
     {
       "system_prompt": "You are a helpful assistant.",
@@ -69,6 +82,83 @@ All operations use the DA Ecosystem Protocol.
       ]
     }
 
+## 5. Data Model
+
+### 5.1 accounts
+One row per provider account. Existing shared table.
+
+| Column | Meaning |
+| --- | --- |
+| c1 | Account label, e.g. `owner@example.com-groq` |
+| c2 | Provider name; joins to `providers.c1` |
+| c3 | Optional base URL override for this account only |
+| t1 | JSON object with the credential, e.g. `{"token":"..."}` |
+| v1 | Insert time |
+
+Rows with no usable token in `t1` are ignored.
+
+### 5.2 providers
+One row per provider.
+
+| Column | Meaning |
+| --- | --- |
+| c1 | Provider name, unique, lowercase |
+| c2 | Base URL (OpenAI-compatible root, no trailing slash required) |
+| c3 | Protocol, currently `openai` |
+| i1 | Enabled flag; `0` disables all accounts of this provider |
+| t1 | JSON object of models per tier: `{"low":"<model>","high":"<model>"}` |
+
+`high` is optional. A provider without `high` cannot serve high-tier requests.
+
+### 5.3 rotation
+Single row holding the rotation cursor.
+
+| Column | Meaning |
+| --- | --- |
+| c1 | Fixed key `aisparrow.chat` |
+| i1 | Monotonic request counter |
+| v2 | Updated on every increment |
+
+## 6. Provider Selection, Rotation and Fallback
+
+Selection is internal; clients never choose a provider.
+
+- Rotation is strict and sequential: the cursor in `rotation.i1` is incremented atomically on every
+  chat request, and the request starts at account `(i1 - 1) mod account_count`, walking forward with
+  wraparound. Accounts are ordered by `accounts.id`.
+- An account is skipped without a call when: its token is missing, its provider has no `providers` row,
+  `providers.i1 = 0`, it has no base URL, or it has no model for the requested tier.
+- A failed call moves to the next account when the upstream status is 401, 402, 403, 404, 408, 409, 425,
+  429, or any 5xx, or when the request times out.
+- A 400 or 422 from an upstream stops the rotation and is returned as a client error, because the request
+  itself was rejected.
+- Tier resolution: `options.model` if present, otherwise the tier's model from `providers.t1`. A high-tier
+  request must never silently fall back to a low model; skip the account instead.
+- Upstream requests are non-streaming; `stream` is forced to `false`.
+- Request timeout defaults to 60000 ms and is configurable per deployment.
+- If every account is exhausted, return a nack listing each attempt.
+
+## 7. Error Codes
+
+| code | HTTP | When |
+| --- | --- | --- |
+| `unauthorized` | 401 | Missing or invalid bearer token |
+| `invalid_json` | 400 | Body is not JSON |
+| `invalid_request` | 400 | Envelope or payload invalid, including a bad `tier` |
+| `unsupported_version` | 400 | `version` is not `v1` |
+| `unknown_action` | 400 | Action not implemented |
+| `no_accounts` | 503 | No usable account rows |
+| `no_provider_configured` | 503 | No account could serve the requested tier |
+| `provider_error` | 502 | Every attempted provider failed; `details` carries the attempts |
+| `method_not_allowed` | 405 | Wrong HTTP method |
+| `not_found` | 404 | Unknown path |
+
+## 8. Credentials
+
+- The service bearer token is a worker secret, never a table value.
+- Provider credentials live only in `accounts.t1`. They must never appear in source, logs, responses,
+  or error messages.
+- Rotating a provider key is a row update; no deployment is required.
 
 
 
