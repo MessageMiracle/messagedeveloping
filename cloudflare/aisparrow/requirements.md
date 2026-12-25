@@ -51,6 +51,8 @@ All operations use the DA Ecosystem Protocol.
   - `system_prompt`: Optional system instructions.
   - `messages`: Conversation messages, including previous conversation history.
   - `options`: Optional generation parameters.
+  - `tier`: Optional model class, `low` (default) or `high`.
+  - `options.model`: Optional exact model; overrides `tier`.
 - Provider and model selection are handled internally by AISparrow.
 - Output (`ack.payload`):
   - `provider`: provider that answered.
