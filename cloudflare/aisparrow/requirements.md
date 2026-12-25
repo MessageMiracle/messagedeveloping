@@ -24,6 +24,7 @@ The service manages provider accounts, API credentials, and model configurations
 - Data store: D1 tables use the shared rack schema (id, c1–c3, i1–i3, d1–d3, t1–t3, v1–v3).
   ref: rack schema: https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/rack.md
 - Tables are created and seeded through the rack service, not through ORM or migration tooling.
+- Scheduled maintenance: a Cron Trigger runs hourly to reset the account breaker flag (see §6.1).
 
 ## 3. DA Ecosystem Protocol
 
@@ -95,6 +96,7 @@ One row per provider account. Existing shared table.
 | c2 | Provider name; joins to `providers.c1` |
 | c3 | Optional base URL override for this account only |
 | t1 | JSON object with the credential, e.g. `{"token":"..."}` |
+| i1 | Breaker flag. `1` = disabled by the gateway after a failure; `0` or empty = active. Reset hourly by §6.1. |
 | v1 | Insert time |
 
 Rows with no usable token in `t1` are ignored.
@@ -107,7 +109,7 @@ One row per provider.
 | c1 | Provider name, unique, lowercase |
 | c2 | Base URL (OpenAI-compatible root, no trailing slash required) |
 | c3 | Protocol, currently `openai` |
-| i1 | Enabled flag; `0` disables all accounts of this provider |
+| i1 | Operator switch. `1` = disabled; `0` or empty = enabled. Never written by the gateway or the hourly reset. |
 | t1 | JSON object of models per tier: `{"low":"<model>","high":"<model>"}` |
 
 `high` is optional. A provider without `high` cannot serve high-tier requests.
