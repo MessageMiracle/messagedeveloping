@@ -100,6 +100,8 @@ One row per provider account. Existing shared table.
 | v1 | Insert time |
 
 Rows with no usable token in `t1` are ignored.
+Accounts with a non-zero `i1` are excluded from rotation until the hourly reset. Because they leave the
+rotation entirely, the rotation length shrinks while a breaker is open.
 
 ### 5.2 providers
 One row per provider.
@@ -141,6 +143,7 @@ Selection is internal; clients never choose a provider.
 - Upstream requests are non-streaming; `stream` is forced to `false`.
 - Request timeout defaults to 60000 ms and is configurable per deployment.
 - If every account is exhausted, return a nack listing each attempt.
+
 ### 6.1 Failure breaker
 
 - A call that fails with `401`, `402`, `403`, or `429` sets `accounts.i1 = 1` for that account and the
