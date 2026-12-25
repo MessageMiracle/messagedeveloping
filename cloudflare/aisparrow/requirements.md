@@ -50,6 +50,24 @@ All operations use the DA Ecosystem Protocol.
   - `options`: Optional generation parameters.
 - Provider and model selection are handled internally by AISparrow.
 - Output: AI-generated response in the standard DA `ack` payload.
+  #### example
+    {
+      "system_prompt": "You are a helpful assistant.",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello!"
+        },
+        {
+          "role": "assistant",
+          "content": "Hi! How can I help you?"
+        },
+        {
+          "role": "user",
+          "content": "Explain Cloudflare Workers."
+        }
+      ]
+    }
 
 
 
