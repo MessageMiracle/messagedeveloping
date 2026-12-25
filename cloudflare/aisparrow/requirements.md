@@ -28,7 +28,7 @@ Follow the existing specification:
 ref: da ecosystem protocol: https://raw.githubusercontent.com/MessageMiracle/messagedeveloping/main/shared/da-system-protocol.md
 
 - Service protocol version: `v1`. (version is empty allowed `v1` as default)
-- Service name is ignorable here, we dont care if it's exsist or what is the value;
+- Service name is ignorable here, we dont care if it's exsist or what is the value;(it's for gateway service)
 - Support direct service connections and gateway routing.
 - Use the standard DA request envelope.
 - Return standard `ack` and `nack` responses.
