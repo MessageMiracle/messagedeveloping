@@ -135,7 +135,7 @@ must stop calling AISparrow directly.
 
 Worker secrets and bindings:
 
-- `CONVERSATIONS_DB`: D1 binding for conversation storage.
+- `DB`: D1 binding for conversation storage.
 - `OWNER_ID`: fixed owner ID used in `conv_conversations.c2`.
 - `PAIRING_TOKEN`: one-time device pairing credential.
 - `AISPARROW_URL`: AISparrow base URL.
