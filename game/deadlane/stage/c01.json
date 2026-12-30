@@ -1,0 +1,11 @@
+{
+  "id": "c01",
+  "name": "The Road",
+  "twist": "none",
+  "roster": ["walker", "runner"],
+  "defaults": {
+    "walker": { "hp": 2, "speed": [38, 52] },
+    "runner": { "hp": 1, "speed": [112, 134] }
+  },
+  "stages": ["c01-01", "c01-02", "c01-03"]
+}
