@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "ruleset": 1,
+  "generated": "2026-12-30T13:20:00Z",
+  "stages": [
+    { "id": "s01", "order": 1, "file": "s01.json", "hash": "a1b2c3d4" },
+    { "id": "s02", "order": 2, "file": "s02.json", "hash": "e5f6a7b8" }
+  ]
+}
